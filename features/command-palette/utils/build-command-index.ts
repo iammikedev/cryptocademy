@@ -27,6 +27,13 @@ const TOOL_ITEMS: CommandItem[] = [
     subtitle: "Interactive structure module",
     href: "/learn/market-structure",
   },
+  {
+    id: "tool-psychology-academy",
+    kind: "tool",
+    title: "Trading Psychology Academy",
+    subtitle: "Emotions, discipline, and process",
+    href: "/learn/psychology",
+  },
   { id: "tool-simulator", kind: "tool", title: "Simulator", subtitle: "Practice scenarios", href: "/practice/simulator" },
   { id: "tool-journal", kind: "tool", title: "Journal", subtitle: "Trade reflections", href: "/journal" },
   { id: "tool-analytics", kind: "tool", title: "Analytics", subtitle: "Skill radar & trends", href: "/analytics" },
