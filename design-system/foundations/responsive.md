@@ -1,68 +1,39 @@
-# Responsive Design
+# Responsive Behavior
 
-Breakpoints and adaptive layouts for lessons and chart-heavy views.
+## Device matrix
 
-## Breakpoints (Tailwind v4 defaults)
+| Device | Width | Behavior |
+|--------|-------|----------|
+| Mobile portrait | 320–767 | Single column; sheet sidebar; stacked chart/lesson |
+| Mobile landscape | — | Collapse chrome; prioritize chart height |
+| Tablet | 768–1023 | Optional persistent sidebar; 2-col cards |
+| Laptop | 1024–1439 | Full app shell |
+| Desktop | 1440–1919 | Comfortable multi-panel |
+| Ultra-wide | ≥1920 | Cap at `--container-2xl`; center |
+| Foldables | vary | Use safe areas; avoid fixed split that breaks hinge |
 
-| Prefix | Min width | Typical layout |
-|--------|-----------|----------------|
-| (default) | 0px | Single column, collapsed nav |
-| `sm` | 640px | Larger phones |
-| `md` | 768px | Tablet — sidebar visible |
-| `lg` | 1024px | Desktop — multi-column chart + lesson |
-| `xl` | 1280px | Wide desktop |
-| `2xl` | 1536px | Max content width |
+## Rules
 
-## Layout strategies
+1. **Mobile-first** CSS — enhance with `md:` / `lg:`
+2. **No horizontal scroll** — test long mono prices with truncate/`min-w-0`
+3. **Touch targets** ≥44px
+4. **Hover ≠ only affordance** — provide focus/active equivalents
+5. **Charts** — reduce chrome on small screens; keep data density; tab-switch lesson vs chart if needed
+6. **Typography** — clamp display/headings; keep body 16px; chart labels fixed `xs`
 
-### Mobile first
-
-Write base styles for mobile, add complexity with `md:` and `lg:`:
-
-```html
-<div class="grid grid-cols-1 lg:grid-cols-[280px_1fr]">
-```
-
-### Chart + lesson split
-
-| Viewport | Layout |
-|----------|--------|
-| `< md` | Stacked: chart above lesson, or tab switcher |
-| `md–lg` | Side-by-side 50/50 or 40/60 |
-| `≥ lg` | Fixed sidebar + fluid chart + optional right panel |
-
-### Navigation
+## Navigation
 
 | Viewport | Pattern |
 |----------|---------|
-| Mobile | Sheet/drawer sidebar, bottom-safe padding |
-| Desktop | Persistent sidebar ([sidebar.md](../components/sidebar.md)) |
+| `< md` | Drawer / sheet |
+| `≥ md` | Collapsible sidebar |
+| `≥ lg` | Expanded sidebar default |
 
-## Touch vs pointer
+## Orientation
 
-- Minimum tap target: 44×44px on touch devices
-- Hover-only affordances must have keyboard/focus equivalents
-- Chart crosshair: pointer fine on desktop; simplified tap mode on mobile
+- Portrait: vertical learning flow
+- Landscape mobile: chart-dominant; hide secondary panels behind toggles
 
-## Typography scaling
+## Testing viewports
 
-| Element | Mobile | Desktop |
-|---------|--------|---------|
-| H1 | `text-2xl` | `text-3xl` |
-| Hero | `text-3xl` | `text-4xl md:text-5xl` |
-| Chart axis | `text-xs` | `text-xs` (unchanged — density) |
-
-## Data density
-
-Charts prioritize information density. Do not scale chart text up on mobile — reduce chrome instead (collapse legend into menu).
-
-## Testing
-
-- Resize in browser devtools
-- Playwright viewports: 375, 768, 1280 (human QA reference)
-- Storybook viewport addon for components
-
-## Related
-
-- [grid.md](./grid.md)
-- [container.md](./container.md)
+375 · 768 · 1024 · 1280 · 1920

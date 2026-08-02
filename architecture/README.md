@@ -12,6 +12,7 @@ System design documentation for the crypto trading education platform.
 | [rendering.md](./rendering.md) | RSC, streaming, parallel & dynamic routes |
 | [ai-collaboration.md](./ai-collaboration.md) | AI agent workflows and handoffs |
 | [decision-records.md](./decision-records.md) | ADR template and recorded decisions |
+| [crypto-futures-academy.md](./crypto-futures-academy.md) | Product + technical blueprint for Crypto Futures Academy |
 
 ## Principles
 

@@ -18,15 +18,16 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Crypto",
-    template: "%s · Crypto",
+    default: "Crypto Futures Academy",
+    template: "%s · Crypto Futures Academy",
   },
-  description: "AI-native trading education and visualization platform",
+  description:
+    "Learn market structure, liquidity, and risk through interactive lessons and simulated futures trading — no real funds, no live execution.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <Providers>{children}</Providers>
       </body>

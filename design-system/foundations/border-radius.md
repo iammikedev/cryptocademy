@@ -1,49 +1,32 @@
 # Border Radius
 
-Corner radius tokens derived from `--radius` in `app/globals.css`.
+| Token | Value | Use |
+|-------|-------|-----|
+| `--radius-xs` | 4px | Checkboxes, tiny chips, inline code |
+| `--radius-sm` | 6px | Compact inputs, badges (dense) |
+| `--radius-md` | 8px | **Default** — buttons, inputs, menus |
+| `--radius-lg` | 12px | Cards, chart shells, dialogs |
+| `--radius-xl` | 16px | Large panels, feature cards |
+| `--radius-2xl` | 20px | Hero media frames (rare) |
+| `--radius-pill` | 9999px | Pills, progress tracks, toggles |
+| `--radius-circle` | 50% | Avatars, icon FAB |
 
-## Base token
+`--radius` aliases `--radius-md` for shadcn compatibility.
 
-```css
-:root {
-  --radius: 0.5rem; /* 8px */
-}
-```
+## Usage guidance
 
-## Derived radii (`@theme inline`)
+| Surface | Radius |
+|---------|--------|
+| Button / Input | `md` |
+| Badge / Status pill | `sm` or `pill` |
+| Card | `lg` or `xl` |
+| Modal | `lg` |
+| Chart container | `lg` |
+| Tooltip | `sm` |
+| Skeleton blocks | match target component |
 
-| Token | Calculation | Value (default) | Use |
-|-------|-------------|-----------------|-----|
-| `--radius-sm` | `calc(var(--radius) - 4px)` | 4px | Badges, small chips |
-| `--radius-md` | `calc(var(--radius) - 2px)` | 6px | Inputs, buttons |
-| `--radius-lg` | `var(--radius)` | 8px | Cards, dialogs |
-| `--radius-xl` | `calc(var(--radius) + 4px)` | 12px | Large panels, modals |
+## Rules
 
-## Tailwind mapping
-
-Use Tailwind radius utilities that reference theme tokens:
-
-- `rounded-sm` → `--radius-sm`
-- `rounded-md` → `--radius-md`
-- `rounded-lg` → `--radius-lg`
-- `rounded-xl` → `--radius-xl`
-- `rounded-full` → pills, avatars, icon buttons
-
-## Component guidance
-
-| Component | Radius |
-|-----------|--------|
-| Button | `rounded-md` |
-| Input / Select | `rounded-md` |
-| Card | `rounded-lg` |
-| Dialog | `rounded-lg` or `rounded-xl` |
-| Chart overlay box | `rounded-sm` |
-| Tooltip | `rounded-md` |
-
-## Chart UI
-
-Chart drawing overlays (order blocks, FVG zones) use minimal radius (`rounded-sm`) or square edges to align with price levels. Decorative UI around charts uses standard tokens.
-
-## Changing the base
-
-To shift the entire app's feel, update `--radius` in `:root` only. Derived tokens update automatically. Document significant changes in an ADR if it affects brand perception.
+- Prefer consistent radius within a region (don't mix `xs` and `xl` in one card)
+- Pills are for status and filters — not for primary buttons (keep buttons `rounded-md`)
+- Circles only for truly circular affordances

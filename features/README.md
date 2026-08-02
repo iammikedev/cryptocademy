@@ -26,15 +26,32 @@ features/<name>/
 - Feature Zustand stores stay inside the feature
 - Route pages in `app/` should be thin — delegate here
 
-## Planned features
+## Modules
 
-| Feature | Description |
-|---------|-------------|
-| `chart` | Interactive chart, overlays, toolbar |
-| `lessons` | Lesson content, navigation, progress |
-| `glossary` | Trading term definitions |
+| Feature | Description | Status |
+|---------|-------------|--------|
+| `home` | Dashboard: next lesson, streak, goals, tips | Implemented |
+| `academy` | Curriculum level map and unlock gates | Implemented |
+| `liquidity` | Interactive liquidity academy (sweeps, EQH/EQL, quiz) | Implemented |
+| `lessons` | Lesson player, quiz, interactives | Implemented (L1–L9 content) |
+| `chart` | SVG candlestick chart, overlays, seeded candles | Implemented |
+| `trading-engine` | Educational simulation engine (playback, scenarios, canvas) | Implemented |
+| `onboarding` | First-run pathing and risk pledge | Implemented |
+| `glossary` | Trading term definitions | Implemented |
+| `progress` | XP, streaks, badges, goals, local persistence | Implemented |
+| `risk-tools` | Position size + risk calculators | Implemented |
+| `simulator` | Process-scored practice, checklist gate, scenarios | Implemented |
+| `journal` | Trade/lesson reflections linked to sim | Implemented |
+| `analytics` | Skill radar, process equity, revenge patterns | Implemented |
+| `command-palette` | ⌘K jump to lessons/tools/scenarios | Implemented |
+| `replay` | Historical candle scrub (hide future) | Implemented |
+| `settings` | Prefs, export/import, links to account/billing | Implemented |
+| `saas` | Mock auth, plans, entitlements, sync scaffold | Scaffold (Phase 5) |
+| `cms` | Local content authoring (Pro) | Scaffold (Phase 5) |
+| `tutor` | Curriculum-bound canned Q&A (Pro) | Scaffold (Phase 5) |
 
 ## Related
 
+- [architecture/crypto-futures-academy.md](../architecture/crypto-futures-academy.md)
 - [architecture/folder-conventions.md](../architecture/folder-conventions.md)
 - [docs/trading/](../docs/trading/)

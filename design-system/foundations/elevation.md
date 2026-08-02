@@ -1,67 +1,53 @@
 # Elevation
 
-Depth and layering for cards, popovers, and chart overlays.
+Depth via shadows, borders, and z-index. Tokens: `--elevation-*`, `--z-*`.
 
 ## Shadow scale
 
-Use Tailwind shadow utilities consistently:
+| Token / class | Use |
+|---------------|-----|
+| `--elevation-subtle` / `.elevation-subtle` | Resting cards, subtle lift |
+| `--elevation-medium` / `.elevation-medium` | Dropdowns, popovers |
+| `--elevation-large` / `.elevation-large` | Modals |
+| `--elevation-floating` / `.elevation-floating` | FAB, command palette, floating panels |
+| `--elevation-glow` / `.elevation-glow` | Focused premium accent (rare) |
+| `--elevation-hover-glow` / `.elevation-hover-glow` | Interactive highlight (accent) |
+| `--elevation-glass` / `.elevation-glass` | Glass panels (with inset highlight) |
+| `--elevation-chart` | Chart shell — hairline only, no heavy shadow |
 
-| Level | Class | Use |
-|-------|-------|-----|
-| 0 | `shadow-none` | Flat chart canvas, inline elements |
-| 1 | `shadow-sm` | Cards at rest, sidebar items hover |
-| 2 | `shadow` | Dropdown menus, popovers |
-| 3 | `shadow-md` | Floating toolbars, sticky headers |
-| 4 | `shadow-lg` | Modals, dialogs |
-| 5 | `shadow-xl` | Command palette, major overlays |
-
-## Z-index layers
-
-Establish a fixed stacking order:
-
-| Layer | z-index | Examples |
-|-------|---------|----------|
-| Base content | `z-0` | Page, chart |
-| Sticky chrome | `z-10` | Header, chart toolbar |
-| Dropdown | `z-20` | Select, menu |
-| Overlay | `z-30` | Drawer backdrop |
-| Modal | `z-40` | Dialog |
-| Toast | `z-50` | Notifications |
-
-Document exceptions in component files when chart crosshairs need `z-10` within an isolated stacking context.
-
-## Borders vs shadows
-
-Prefer **border** (`border border-border`) for:
-
-- Cards in dense dark chart layouts
-- Nested panels where shadow stacking looks muddy
-
-Prefer **shadow** for:
-
-- Floating elements over scrollable content
-- Light mode card separation
+Tailwind bridge: `shadow-subtle`, `shadow-medium`, `shadow-large`, `shadow-floating`, `shadow-glow`, `shadow-hover-glow`, `shadow-glass`, `shadow-chart`.
 
 ## Dark mode
 
-Shadows are less visible on dark backgrounds. Combine `shadow-md` with subtle `border border-border` for modals in `.dark`.
+Shadows alone disappear on dark canvases. Always pair elevated surfaces with `border border-border` (or `--glass-border`).
+
+## Borders vs shadows
+
+| Prefer border | Prefer shadow |
+|---------------|---------------|
+| Dense chart layouts | Floating over scroll |
+| Nested panels | Light-mode card separation |
+| Table rows | Modals / toasts |
+
+## Z-index
+
+| Token | Value | Layer |
+|-------|-------|-------|
+| `--z-base` | 0 | Page, chart |
+| `--z-raised` | 1 | Raised within context |
+| `--z-sticky` | 10 | Header, sticky table head |
+| `--z-dropdown` | 20 | Menus, selects |
+| `--z-overlay` | 30 | Scrim |
+| `--z-modal` | 40 | Dialog |
+| `--z-popover` | 45 | Popover above modal chrome if needed |
+| `--z-toast` | 50 | Toasts |
+| `--z-tooltip` | 60 | Tooltips |
+| `--z-max` | 9999 | Escape hatch only |
+
+## Focus
+
+Focus uses outline (`--ring`), not shadow — see [colors.md](./colors.md).
 
 ## Chart overlays
 
-Semantic zones (FVG, order blocks) use **fill opacity**, not elevation:
-
-- `--chart-fvg` and `--chart-ob` include alpha in oklch
-- Do not add box-shadow to zone rectangles — obscures price action
-
-## Focus rings
-
-Focus uses outline, not shadow:
-
-```css
-:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-```
-
-See [colors.md](./colors.md) for `--ring` token.
+Zones use fill opacity (`--chart-fvg`, etc.), **not** box-shadow.

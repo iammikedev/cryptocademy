@@ -1,74 +1,34 @@
 # Cards
 
-Surface component for lessons, concept summaries, and chart side panels.
+Base: `components/ui/card.tsx`. Domain cards compose the base.
 
-## Anatomy
+## Base recipe
 
 ```
-┌─────────────────────────────────┐
-│ CardHeader (optional)           │
-│  CardTitle                      │
-│  CardDescription                │
-├─────────────────────────────────┤
-│ CardContent                     │
-│                                 │
-├─────────────────────────────────┤
-│ CardFooter (optional)           │
-└─────────────────────────────────┘
+bg-card border-border rounded-xl p-6 shadow-subtle
+hover (interactive): bg-card-hover + optional elevation
 ```
 
-shadcn structure in `components/ui/card.tsx`.
+## Domain types
 
-## Base styles
+| Card | Purpose | Contents |
+|------|---------|----------|
+| **LessonCard** | Catalog entry | Title, overline topic, difficulty badge, progress, duration, lock state |
+| **StatisticCard** | KPI | Label, large mono value, delta (up/down tokens), spark optional |
+| **TradeCard** | Simulated trade | Pair, side badge (long/short), entry/exit, R, PnL |
+| **MarketCard** | Symbol snapshot | Symbol, last, change%, session tag |
+| **QuizCard** | Question unit | Prompt, choices, feedback region |
+| **SimulationCard** | Scenario launch | Scenario title, risk level, CTA Start |
+| **DashboardCard** | Widget shell | Title + action slot + content; denser padding |
 
-- Background: `bg-card text-card-foreground`
-- Border: `border border-border`
-- Radius: `rounded-lg` (`--radius-lg`)
-- Shadow: `shadow-sm` (light mode) — see [elevation.md](../foundations/elevation.md)
+## Rules
 
-## Variants (conceptual)
+- Interactive cards use `.surface-interactive` or equivalent
+- Non-interactive cards: no hover lift
+- One primary action per card
+- Prices always `.type-data`
+- Locked lessons: muted + lock icon; no misleading CTA
 
-| Variant | Use |
-|---------|-----|
-| Default | General content |
-| Interactive | `hover:shadow-md transition-shadow cursor-pointer` — lesson links |
-| Chart panel | `shadow-none` or border-only — dense dark layouts |
-| Callout | Left border accent: `border-l-4 border-l-primary` |
+## Motion
 
-## Content patterns
-
-### Lesson card (catalog)
-
-- Title: `text-lg font-semibold`
-- Description: `text-sm text-muted-foreground line-clamp-2`
-- Meta: topic tags as `Badge` components
-
-### Concept callout (in-lesson)
-
-- Title + short definition
-- Optional link to glossary
-- Bull/bear examples use `--chart-up` / `--chart-down` text accents
-
-### Chart legend card
-
-- Monospace figures for price levels
-- Compact padding: `p-3` or `p-4`
-- No heavy shadow — sits adjacent to chart
-
-## Spacing
-
-| Region | Padding |
-|--------|---------|
-| Header | `p-6 pb-0` or `flex flex-col gap-1.5 p-6` |
-| Content | `p-6 pt-0` |
-| Compact | `p-4` throughout |
-
-## Accessibility
-
-- Interactive cards: render as `<a>` or `<button>` with full card click target, or keep click on heading only (prefer explicit link)
-- Headings use semantic `h*` via `CardTitle`
-
-## Do not
-
-- Nest cards more than two levels deep
-- Use cards for full-page layout — use grid + sections instead
+Enter: opacity + Y 8px, stagger 50ms in grids. Hover: `--duration-fast`.

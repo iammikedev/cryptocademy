@@ -40,7 +40,7 @@ Product · Architecture · UI · Frontend · Animation · Performance · Trading
 
 ## Current status
 
-Foundation is configured. `app/page.tsx` is a placeholder — **do not expand it into product UI without an explicit feature request**.
+Crypto Futures Academy product shell and Phases 0–5 scaffolds are implemented under `app/(app)/` and `features/`. See [architecture/crypto-futures-academy.md](../../architecture/crypto-futures-academy.md).
 
 ## Key references
 

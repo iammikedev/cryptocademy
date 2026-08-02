@@ -1,63 +1,32 @@
 # Dark Mode
 
-Theme switching via `next-themes` and CSS variables in `app/globals.css`.
+## Product default (ADR-006)
 
-## Mechanism
+The **product shell is dark-only**. `app/layout.tsx` applies `class="dark"` and `ThemeProvider` uses `forcedTheme="dark"`. There is no in-app theme toggle for the academy shell.
 
-1. `next-themes` toggles `.dark` class on `<html>`
-2. `.dark { ... }` block overrides semantic tokens
-3. Components use semantic tokens — no manual dark variants unless necessary
+## Light tokens
 
-## Token overrides
+`:root` light tokens remain complete in `app/globals.css` for:
 
-Dark mode redefines all semantic UI tokens (`--background`, `--primary`, etc.) while **chart tokens** (`--chart-up`, `--chart-down`, etc.) remain shared across themes for consistent market semantics.
+- Storybook / documentation isolation
+- Future marketing surfaces outside the product shell
+- Contrast verification during token design
 
-Verify chart overlays (`--chart-fvg`, `--chart-ob`) remain readable on dark chart backgrounds.
+Do not expose a user-facing light toggle in the product app without superseding ADR-006.
 
-## Implementation pattern
-
-```tsx
-// Root layout — ThemeProvider (client)
-<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-  {children}
-</ThemeProvider>
-```
-
-Toggle component:
+## Implementation
 
 ```tsx
-<button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+// components/providers.tsx
+<ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
 ```
 
-## Defaults
+## Chart & glass
 
-| Setting | Value |
-|---------|-------|
-| Default | `system` (respect OS preference) |
-| Attribute | `class` |
-| Storage | localStorage via next-themes |
+Dark surfaces use borders + glass for elevation. Shadows alone are insufficient on near-black canvases.
 
-## Tailwind dark variant
+## Rules
 
-Prefer semantic tokens (`bg-background`) over `dark:bg-gray-900`. Use `dark:` only when:
-
-- Chart grid lines need theme-specific opacity
-- Third-party embed lacks token support
-
-## Images and charts
-
-- Chart canvas background should use `--background` or `--card`
-- Lesson diagrams: prefer SVG with `currentColor` or CSS variables
-- Avoid pure `#000` — use `--background` oklch values
-
-## Testing checklist
-
-- [ ] Toggle persists across reload
-- [ ] System preference respected on first visit
-- [ ] Focus rings visible in both themes
-- [ ] Chart zones readable in dark mode
-- [ ] No flash of wrong theme (suppress with `suppressHydrationWarning` on html)
-
-## Reduced motion
-
-Dark mode is independent of motion preferences. Both are handled in `globals.css` — see [tokens/animation.md](../tokens/animation.md).
+- Always define both `:root` and `.dark` when adding tokens
+- Avoid pure `#000` / `#fff`
+- Selection, focus, and scrollbar tokens must remain visible on dark

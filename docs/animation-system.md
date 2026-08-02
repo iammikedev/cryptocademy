@@ -1,6 +1,8 @@
 # Animation System
 
-Motion principles for pages, charts, and educational UI. Tokens in `app/globals.css` and [design-system/tokens/animation.md](../design-system/tokens/animation.md).
+Motion principles for pages, charts, and educational UI. Tokens in `app/globals.css`, specs in [design-system/tokens/animation.md](../design-system/tokens/animation.md) and [motion-patterns.md](../design-system/tokens/motion-patterns.md).
+
+**Engine:** [`lib/motion/`](../lib/motion/) · [`components/motion/`](../components/motion/) · [`hooks/motion/`](../hooks/motion/) · showcase [`/motion`](../app/(system)/motion/page.tsx) · docs [design-system/motion/README.md](../design-system/motion/README.md).
 
 ## Principles
 
@@ -9,6 +11,7 @@ Motion principles for pages, charts, and educational UI. Tokens in `app/globals.
 3. **Respectful** — Honor `prefers-reduced-motion`
 4. **Performant** — Animate `transform` and `opacity` primarily
 5. **Consistent** — Use token durations and easing curves
+6. **No bounce on money** — Spring/elastic/bounce never on prices or PnL
 
 ## Token reference
 
@@ -16,28 +19,30 @@ Motion principles for pages, charts, and educational UI. Tokens in `app/globals.
 |-------|-------|
 | `--duration-instant` | 100ms |
 | `--duration-fast` | 150ms |
-| `--duration-normal` | 250ms |
-| `--duration-slow` | 400ms |
-| `--duration-slower` | 600ms |
+| `--duration-quick` | 200ms |
+| `--duration-normal` | 300ms |
+| `--duration-moderate` | 400ms |
+| `--duration-slow` | 600ms |
+| `--duration-slower` | 1000ms |
 
-Easing: `--ease-standard`, `--ease-emphasized`, `--ease-decelerate`, `--ease-accelerate`
+Easing: `--ease-linear`, `--ease-out`, `--ease-in`, `--ease-in-out`, `--ease-standard`, `--ease-emphasized`, `--ease-decelerate`, `--ease-accelerate`, plus spring/elastic/bounce for rare non-financial delight.
 
 ## Page transitions
 
 Lesson-to-lesson navigation:
 
 - Content fade: opacity 0 → 1 over `--duration-normal`
-- Optional subtle Y translate (8px) with `--ease-decelerate`
+- Optional subtle Y translate (8px) with `--ease-out` / decelerate
 - Prefer Next.js soft navigation without full page flash
 
-Implementation: Motion `AnimatePresence` on client layout wrapper (minimal scope).
+Implementation: Motion `AnimatePresence` on client layout wrapper (minimal scope). See `design-system/examples/interaction-patterns.tsx`.
 
 ## Hover interactions
 
 | Element | Animation |
 |---------|-----------|
 | Button | `background-color` `--duration-fast` |
-| Card (interactive) | `shadow` + `translateY(-1px)` `--duration-fast` |
+| Card (interactive) | `bg-card-hover` + optional 1px lift `--duration-fast` |
 | Nav item | `background-color` `--duration-fast` |
 | Chart toolbar icon | `background-color` only |
 
@@ -47,63 +52,39 @@ No scale bounce on financial UI — maintain professional tone.
 
 | Pattern | Motion |
 |---------|--------|
-| Skeleton | Pulse opacity (Tailwind `animate-pulse`) |
+| Skeleton | `.skeleton` pulse |
+| Shimmer | `.shimmer` |
 | Chart loading | Staggered bar heights, `--duration-slow` loop |
 | Spinner | Rotate continuous; pause under reduced motion |
-
-Replace skeleton with content using crossfade `--duration-normal`.
 
 ## Chart animations
 
 | Event | Behavior |
 |-------|----------|
 | Initial load | Candles draw left-to-right over `--duration-slower` (education mode) |
-| Live update | Last candle width/height `--duration-instant` |
-| Overlay reveal (FVG, OB) | Zone opacity 0 → target over `--duration-slow` |
-| Zoom/pan | `--duration-fast` ease on axis labels only; data instant |
-
-Disable candle draw animation when `prefers-reduced-motion: reduce`.
-
-## Card animations
-
-- Enter: opacity + `y: 8` → `0`, stagger children 50ms
-- Exit: opacity only, `--duration-fast`
-- Use for lesson catalog grid, not chart panels
-
-## Timeline / hero (education)
-
-**Timeline scrubber** — stepping through BOS/CHOCH events:
-
-- Scrub head moves with `--ease-standard`
-- Active annotation fades in `--duration-normal`
-- Sync narration text crossfade
-
-**Hero (marketing):**
-
-- Headline: opacity + Y over `--duration-slower`
-- Subhead delay 100ms stagger
-- Chart preview loop subtle — avoid distracting motion
+| Live update | Last candle `--duration-instant` |
+| Overlay reveal (FVG, OB) | Zone opacity over `--duration-slow` |
+| Zoom/pan | Labels `--duration-fast`; data instant |
 
 ## Implementation
 
-- Library: Motion (ADR-005)
-- Client components only
-- `useReducedMotion()` → skip or set `duration: 0`
-
 ```tsx
+import { useReducedMotion } from "motion/react";
+import { DURATION, EASE } from "@/lib/motion";
+
 const shouldReduceMotion = useReducedMotion();
 
 <motion.div
-  initial={{ opacity: 0 }}
-  animate={{ opacity: 1 }}
+  initial={{ opacity: 0, y: 8 }}
+  animate={{ opacity: 1, y: 0 }}
   transition={{
-    duration: shouldReduceMotion ? 0 : 0.25,
-    ease: [0.2, 0, 0, 1],
+    duration: shouldReduceMotion ? 0 : DURATION.normal,
+    ease: EASE.out,
   }}
 />
 ```
 
 ## Related
 
-- [design-system/tokens/animation.md](../design-system/tokens/animation.md)
-- [performance.md](./performance.md)
+- ADR-005 (Motion), ADR-008 (token system)
+- [design-system/tokens/motion-patterns.md](../design-system/tokens/motion-patterns.md)

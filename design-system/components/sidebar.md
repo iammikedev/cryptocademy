@@ -1,81 +1,40 @@
 # Sidebar
 
-Persistent navigation for the learn app and chart modules.
+## Behavior
 
-## Dimensions
+| Mode | Width | Content |
+|------|-------|---------|
+| Expanded | `--sidebar-width` (256px) | Icons + labels + section labels |
+| Collapsed | `--sidebar-width-collapsed` (64px) | Icons only; tooltips on hover |
 
-| Property | Value |
-|----------|-------|
-| Width (expanded) | 240–280px |
-| Width (collapsed) | 56–64px (icon rail) |
-| Item height | 36–40px |
+Animate width with `--duration-moderate` + `--ease-standard`.
 
 ## Anatomy
 
 ```
-┌──────────────────┐
-│ Logo / collapse  │
-├──────────────────┤
-│ NavSection       │
-│  NavItem (active)│
-│  NavItem         │
-├──────────────────┤
-│ NavSection       │
-│  ...             │
-└──────────────────┘
+Brand / collapse control
+Section label (overline)
+  Item (icon + label + optional progress)
+  Item nested
+Section label
+  …
 ```
 
-## Nav item states
+## Items
 
-| State | Style |
-|-------|-------|
-| Default | `text-muted-foreground hover:bg-muted hover:text-foreground` |
-| Active | `bg-accent text-accent-foreground font-medium` |
-| Disabled | `opacity-50 pointer-events-none` |
+- Padding `px-3 py-2`; radius `md`
+- Active: `bg-sidebar-accent text-sidebar-accent-foreground`
+- Hover: wash
+- Nested: indent `--space-4` or tree chevron
+- Progress: thin bar or circular indicator at end
 
-Radius: `rounded-md` on items; padding `px-3 py-2`.
+## Material
 
-## Collapse behavior
-
-- Toggle stores preference in Zustand or localStorage
-- Collapsed: icons only + `Tooltip` on hover for labels
-- Transition width: `var(--duration-normal)` — respect reduced motion
-
-## Scroll
-
-Long lesson catalogs scroll inside sidebar:
-
-```html
-<nav class="flex-1 overflow-y-auto px-2 py-4">
-```
-
-Independent from main content scroll.
-
-## Responsive
-
-| Viewport | Behavior |
-|----------|----------|
-| `< md` | Hidden; replaced by Sheet drawer |
-| `≥ md` | Visible persistent column |
-
-## Parallel routes integration
-
-Sidebar may be a `@sidebar` parallel slot — see [architecture/rendering.md](../../architecture/rendering.md).
+`bg-sidebar border-r border-sidebar-border`
 
 ## Accessibility
 
-- `<nav aria-label="Lesson navigation">`
-- Active item: `aria-current="page"`
-- Collapse button: `aria-expanded`, `aria-controls`
-
-## Content grouping
-
-Use section labels:
-
-```html
-<p class="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-  Market Structure
-</p>
-```
-
-Link labels to [docs/trading/](../../docs/trading/) topic groupings.
+- `nav` landmark
+- Collapse button labeled
+- Tooltips when collapsed
+- Focus order follows visual order

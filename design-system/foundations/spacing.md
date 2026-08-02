@@ -1,55 +1,60 @@
 # Spacing
 
-Spacing creates rhythm between chart panels, lesson content, and navigation chrome.
+8-point spacing system with half-steps for dense UI. Tokens in `app/globals.css` as `--space-*`.
 
-## Scale (Tailwind defaults)
+## Scale
 
-Use Tailwind spacing utilities aligned to a 4px base grid:
+| Token | px | Rem | Primary use |
+|-------|----|-----|-------------|
+| `--space-1` | 4 | 0.25 | Icon–label gaps, hairline padding |
+| `--space-2` | 8 | 0.5 | Compact control gaps, dense toolbars |
+| `--space-3` | 12 | 0.75 | Input padding Y, tight stacks |
+| `--space-4` | 16 | 1 | Default component padding, card gaps (mobile) |
+| `--space-5` | 20 | 1.25 | Comfortable control padding |
+| `--space-6` | 24 | 1.5 | Card padding, section internal gaps |
+| `--space-8` | 32 | 2 | Desktop card padding, form section gaps |
+| `--space-10` | 40 | 2.5 | Between related page blocks |
+| `--space-12` | 48 | 3 | Section spacing |
+| `--space-14` | 56 | 3.5 | Header height alignment, large stacks |
+| `--space-16` | 64 | 4 | Major section breaks |
+| `--space-20` | 80 | 5 | Page region separation |
+| `--space-24` | 96 | 6 | Marketing / lesson chapter breaks |
+| `--space-30` | 120 | 7.5 | Hero vertical rhythm |
+| `--space-40` | 160 | 10 | Rare cinematic spacing |
 
-| Token | Value | Typical use |
-|-------|-------|-------------|
-| `0` | 0 | Reset |
-| `0.5` | 2px | Hairline gaps |
-| `1` | 4px | Icon-text gap |
-| `2` | 8px | Compact padding |
-| `3` | 12px | Input padding |
-| `4` | 16px | Card padding (mobile) |
-| `6` | 24px | Section gap |
-| `8` | 32px | Card padding (desktop) |
-| `12` | 48px | Section margin |
-| `16` | 64px | Hero spacing |
+Tailwind equivalents: `p-1` (4) … `p-40` (160). Prefer Tailwind utilities; tokens document intent.
 
-## Application rules
+## Where to use what
 
-### Dense UI (charts, toolbars)
-
-- Prefer `gap-2` (8px) between toolbar controls
-- Chart panel padding: `p-2` to `p-4` depending on viewport
-- Minimum touch target: 44×44px (use `p-2` + icon size 20)
-
-### Content UI (lessons)
-
-- Prose blocks: `space-y-4` or `space-y-6`
-- Headings: `mt-8 mb-4` for h2, `mt-6 mb-3` for h3
-- Max readable line length controlled by [container](./container.md), not padding alone
-
-### Layout shells
-
-- Sidebar item padding: `px-3 py-2`
-- Header height: `h-14` (56px) or `h-16` (64px)
-- Main content inset: `px-4 md:px-6 lg:px-8`
-
-## Stack vs inline
-
-| Pattern | Utility |
+| Context | Spacing |
 |---------|---------|
-| Vertical sections | `flex flex-col gap-6` |
-| Toolbar row | `flex items-center gap-2` |
-| Form field group | `space-y-2` |
-| Grid of cards | `grid gap-4 md:gap-6` |
+| Icon + text in button | `gap-2` (8) |
+| Form field stack | `space-y-2` (8) label→input; `space-y-4`/`6` between fields |
+| Card body | `p-4` mobile → `p-6`/`p-8` desktop |
+| Chart toolbar | `gap-1`–`gap-2`, `p-2` |
+| Lesson prose blocks | `space-y-4`–`space-y-6` |
+| Dashboard widget grid | `gap-4 md:gap-6` |
+| Page sections | `py-12`–`py-20` |
+| Sidebar items | `px-3 py-2` |
 
-## Do not
+## Density modes
 
-- Use arbitrary pixel values (`p-[13px]`) unless matching chart pixel alignment
-- Mix unrelated spacing scales in the same component
-- Collapse spacing below 4px for interactive targets
+| Mode | Base unit | Example |
+|------|-----------|---------|
+| Dense | 4–8px | Chart chrome, tables |
+| Standard | 12–16px | Forms, cards |
+| Comfortable | 24–32px | Lessons, empty states |
+
+## Layout shells
+
+| Element | Value |
+|---------|-------|
+| Header height | `--header-height` (56px) |
+| Main inset | `px-4 md:px-6 lg:px-8` |
+| Safe areas | `--safe-top/right/bottom/left` |
+
+## Rules
+
+- No arbitrary pixels (`p-[13px]`) unless chart pixel alignment requires it
+- Do not mix unrelated scales inside one component
+- Interactive targets: keep ≥44px hit area even if visual padding is compact

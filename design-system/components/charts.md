@@ -1,94 +1,48 @@
-# Charts
+# Charts — Visual Language
 
-UI semantics for trading charts and educational overlays. **Not** implementation code for indicators.
+Educational chart UI. Indicator math lives in code features — not in this doc. Domain concepts: `docs/trading/`.
 
-## Color tokens
-
-From `app/globals.css`:
-
-| Token | Semantic |
-|-------|----------|
-| `--chart-up` | Bullish candle body, upward impulse |
-| `--chart-down` | Bearish candle body, downward impulse |
-| `--chart-neutral` | Doji, ranging, unchanged |
-| `--chart-volume` | Volume histogram bars |
-| `--chart-vwap` | VWAP line overlay |
-| `--chart-fvg` | Fair value gap zone fill |
-| `--chart-ob` | Order block zone fill |
-
-Use Tailwind: `fill-chart-up`, `stroke-chart-vwap`, etc.
-
-## Chart layout regions
+## Canvas
 
 ```
-┌─────────────────────────────────────────────┐
-│ Toolbar (tools, timeframe, symbol)          │
-├─────────────────────────────────────────────┤
-│                                             │
-│  Price panel (candles, overlays)            │
-│                                             │
-├─────────────────────────────────────────────┤
-│  Volume panel (optional)                    │
-├─────────────────────────────────────────────┤
-│  Timeline / scrubber (education mode)       │
-└─────────────────────────────────────────────┘
+.chart-shell → background: var(--chart-bg); border; radius-lg
+Grid → --chart-grid
+Crosshair → --chart-crosshair
 ```
 
-## Toolbar
+## Series & overlays
 
-- Ghost icon buttons for tools
-- Timeframe as `ToggleGroup` or segmented control
-- Symbol display: `font-mono tabular-nums`
+| Element | Token | Notes |
+|---------|-------|-------|
+| Bullish candle | `--chart-up` | Body + wick |
+| Bearish candle | `--chart-down` | |
+| Doji / flat | `--chart-neutral` | |
+| Volume | `--chart-volume` or up/down at 0.5 opacity | |
+| EMA | `--chart-ema` | 1.5px stroke |
+| VWAP | `--chart-vwap` | |
+| Trend line | `--chart-trend` | |
+| Support | `--chart-support` | Dashed optional |
+| Resistance | `--chart-resistance` | |
+| Liquidity zone | `--chart-liquidity` | Fill + border |
+| Order block | `--chart-ob` | |
+| Fair value gap | `--chart-fvg` | |
+| Risk box | `--chart-risk` | |
+| Entry marker | `--chart-entry` | Dot + label |
+| Stop marker | `--chart-stop` | |
+| Target marker | `--chart-target` | |
 
-## Overlays (education)
+## Layout regions
 
-Overlays illustrate concepts from [docs/trading/](../../docs/trading/):
+Toolbar · Price panel · Volume (~20–25%) · Education timeline scrubber
 
-| Concept | Visual | Token |
-|---------|--------|-------|
-| Fair value gap | Semi-transparent rectangle | `--chart-fvg` |
-| Order block | Zone band | `--chart-ob` |
-| BOS / CHOCH | Horizontal level + label | `--chart-neutral` line + text |
-| Support / resistance | Dashed horizontal | muted foreground |
-| EMA trend | Line overlay | `--primary` or dedicated token (future) |
+## Rules
 
-Zones are **annotative** — pair fill with border or label for accessibility.
+1. Same stroke weights and label typography across overlays  
+2. Zones always have border or label (a11y)  
+3. OHLC tooltip: mono + popover surface  
+4. No glow on candles  
+5. Reduced motion: skip draw animations  
 
-## Crosshair and tooltip
+## Loading / empty / error
 
-- Crosshair lines: low contrast (`border-muted-foreground/30`)
-- OHLC tooltip: `font-mono text-xs`, bg `popover`
-- Do not rely on color alone — include direction word ("Up", "Down")
-
-## Volume sub-panel
-
-- Height ~20–25% of total chart area
-- Bars colored by candle direction using `--chart-up` / `--chart-down` at reduced opacity
-- VWAP line on price panel uses `--chart-vwap`
-
-## Loading and empty states
-
-- Skeleton: pulsing bars mimicking candle layout
-- Empty: icon + "Select a symbol" message
-- Error: retry button + muted error copy
-
-## Interaction
-
-- Pan/zoom on client component only
-- Keyboard: optional shortcuts documented in feature README
-- Reduced motion: disable animated zoom transitions
-
-## Accessibility limitations
-
-Full chart canvas may not be fully screen-reader accessible. Provide:
-
-- Textual summary of current lesson step
-- Data table alternative for key points (future)
-- `aria-label` on chart container describing purpose
-
-## Related domain docs
-
-- [fair-value-gaps.md](../../docs/trading/fair-value-gaps.md)
-- [order-blocks.md](../../docs/trading/order-blocks.md)
-- [bos-choch.md](../../docs/trading/bos-choch.md)
-- [volume-vwap.md](../../docs/trading/volume-vwap.md)
+See [states.md](./states.md).

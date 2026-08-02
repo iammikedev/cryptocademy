@@ -1,5 +1,10 @@
 # Tokens
 
-Cross-cutting design tokens (animation durations, easing, transitions).
+Design tokens beyond color/space (documented in foundations).
 
-CSS variables: `--duration-*`, `--ease-*` in `app/globals.css`. See also `docs/animation-system.md`.
+| Doc | Topic |
+|-----|-------|
+| [animation.md](./animation.md) | Duration & easing |
+| [motion-patterns.md](./motion-patterns.md) | Page, micro, scroll, cursor |
+| Runtime | [`lib/motion.ts`](../../lib/motion.ts) |
+| CSS source | [`app/globals.css`](../../app/globals.css) |

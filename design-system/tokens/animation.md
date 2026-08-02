@@ -1,46 +1,36 @@
 # Animation Tokens
 
-Motion design tokens from `app/globals.css`. Implementation details in [docs/animation-system.md](../../docs/animation-system.md).
+Motion tokens from `app/globals.css`. Patterns: [motion-patterns.md](./motion-patterns.md). Runtime: [docs/animation-system.md](../../docs/animation-system.md), [`lib/motion.ts`](../../lib/motion.ts).
 
-## Duration tokens
-
-```css
-:root {
-  --duration-instant: 100ms;
-  --duration-fast: 150ms;
-  --duration-normal: 250ms;
-  --duration-slow: 400ms;
-  --duration-slower: 600ms;
-}
-```
+## Duration
 
 | Token | Value | Use |
 |-------|-------|-----|
-| `--duration-instant` | 100ms | Opacity micro-feedback |
-| `--duration-fast` | 150ms | Hover, focus transitions |
-| `--duration-normal` | 250ms | Panel expand, dropdown |
-| `--duration-slow` | 400ms | Page section reveal |
-| `--duration-slower` | 600ms | Hero, timeline orchestration |
+| `--duration-instant` | 100ms | Opacity flickers, toggle knobs, candle tick |
+| `--duration-fast` | 150ms | Hover, focus color, button feedback |
+| `--duration-quick` | 200ms | Tooltips, icon morphs |
+| `--duration-normal` | 300ms | Dropdowns, accordion, card enter |
+| `--duration-moderate` | 400ms | Modal present, sidebar expand |
+| `--duration-slow` | 600ms | Section reveal, overlay draw |
+| `--duration-slower` | 1000ms | Hero orchestration, lesson timeline |
 
-## Easing tokens
+## Easing
 
-```css
-:root {
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
-  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
-}
-```
+| Token | Curve | Use |
+|-------|-------|-----|
+| `--ease-linear` | linear | Progress bars, determinate loaders |
+| `--ease-out` | cubic-bezier(0.16, 1, 0.3, 1) | Exits to rest — preferred UI enter |
+| `--ease-in` | cubic-bezier(0.4, 0, 1, 1) | Elements leaving |
+| `--ease-in-out` | cubic-bezier(0.4, 0, 0.2, 1) | Symmetric moves |
+| `--ease-standard` | cubic-bezier(0.2, 0, 0, 1) | General UI |
+| `--ease-emphasized` | same family | Important state change |
+| `--ease-decelerate` | cubic-bezier(0, 0, 0, 1) | Enter / settle |
+| `--ease-accelerate` | cubic-bezier(0.3, 0, 1, 1) | Exit |
+| `--ease-spring` | overshoot | Rare playful moments — **not** on prices |
+| `--ease-elastic` | elastic | Avoid on trading data |
+| `--ease-bounce` | bounce | Avoid on trading data |
 
-| Token | Use |
-|-------|-----|
-| `--ease-standard` | General UI transitions |
-| `--ease-emphasized` | Important state changes |
-| `--ease-decelerate` | Elements entering (move to rest) |
-| `--ease-accelerate` | Elements exiting |
-
-## CSS usage
+## CSS
 
 ```css
 .button {
@@ -48,45 +38,20 @@ Motion design tokens from `app/globals.css`. Implementation details in [docs/ani
 }
 ```
 
-## Motion (React) usage
+## Motion (React)
 
-```tsx
-import { motion } from 'motion/react';
-
-<motion.div
-  transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
-/>
+```ts
+import { DURATION, EASE } from "@/lib/motion";
 ```
-
-Map Motion durations to token values (250ms = `--duration-normal`).
 
 ## Reduced motion
 
-```css
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --duration-instant: 0ms;
-    --duration-fast: 0ms;
-    --duration-normal: 0ms;
-    --duration-slow: 0ms;
-    --duration-slower: 0ms;
-  }
-}
-```
+All duration tokens → `0ms` under `prefers-reduced-motion`. Also short-circuit in Motion via `useReducedMotion()`.
 
-Motion components should also check `useReducedMotion()` and skip or simplify animations.
+## Properties
 
-## Transition properties
-
-Animate only compositor-friendly properties when possible:
-
-| Preferred | Avoid |
-|-----------|-------|
-| `opacity` | `width` / `height` (layout) |
-| `transform` | `top` / `left` |
-| `background-color` | `box-shadow` (expensive at scale) |
-
-## Related
-
-- ADR-005 in [architecture/decision-records.md](../../architecture/decision-records.md)
-- [docs/animation-system.md](../../docs/animation-system.md)
+| Prefer | Avoid |
+|--------|-------|
+| opacity, transform | width/height layout thrash |
+| translate, scale | top/left |
+| | box-shadow animation at list scale |

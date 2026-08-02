@@ -1,69 +1,42 @@
 # Icons
 
-Icon system using [Lucide React](https://lucide.dev/).
+## Standard
 
-## Defaults
+- **Library:** Lucide React (`lucide-react`)
+- **Style:** Outline only
+- **ViewBox:** 24×24
+- **Stroke:** 1.5–2 (Lucide default)
+- **Corners:** Rounded (Lucide default)
 
-| Property | Value |
-|----------|-------|
-| Library | `lucide-react` |
-| Default size | `size={20}` or `className="size-5"` |
-| Stroke | 2 (Lucide default) |
-| Color | `currentColor` — inherits text color |
+## Sizes
 
-## Size scale
+| Context | Class | px |
+|---------|-------|----|
+| Inline with body | `size-4` | 16 |
+| Buttons / nav | `size-4` | 16 |
+| Section empty | `size-6`–`size-8` | 24–32 |
+| Hero decorative | `size-10`+ | rare |
 
-| Context | Size |
-|---------|------|
-| Inline with text | 16px (`size-4`) |
-| Buttons, nav | 20px (`size-5`) |
-| Empty states | 24px (`size-6`) |
-| Hero / feature | 32–48px (`size-8` – `size-12`) |
+## Rules
 
-## Usage
+1. SVG only — no icon fonts, no emoji as UI icons
+2. `aria-hidden` when decorative next to visible text
+3. Icon-only controls require `aria-label`
+4. Color via `currentColor` / Tailwind text classes
+5. Market direction: pair icon with text; do not use color alone
+6. Do not invent custom icons when Lucide has an equivalent
 
-```tsx
-import { TrendingUp } from 'lucide-react';
+## Common mappings
 
-<TrendingUp className="size-5 text-chart-up" aria-hidden />
-```
-
-## Accessibility
-
-| Case | Pattern |
-|------|---------|
-| Decorative | `aria-hidden="true"` |
-| Meaningful standalone | `aria-label="Open settings"` on button wrapping icon |
-| With visible text | Icon is decorative — `aria-hidden` |
-
-Never use icon alone as only affordance without accessible name.
-
-## Trading semantic icons (suggested)
-
-| Concept | Icon | Notes |
-|---------|------|-------|
-| Bullish / up | `TrendingUp` | Pair with `--chart-up` color |
-| Bearish / down | `TrendingDown` | Pair with `--chart-down` |
-| Structure | `GitBranch` | BOS/CHOCH annotations |
-| Liquidity | `Droplets` | Liquidity concepts |
-| Volume | `BarChart3` | Volume panel |
-| Settings | `Settings` | Chart settings |
-| Lesson | `BookOpen` | Navigation |
-
-Consistency matters more than perfect metaphor — document choices in feature README.
-
-## Performance
-
-`next.config.ts` includes:
-
-```typescript
-optimizePackageImports: ['lucide-react']
-```
-
-Import named icons only — never import entire library.
-
-## Do not
-
-- Mix icon libraries (Heroicons, Font Awesome) without ADR
-- Use emoji as primary UI icons
-- Scale icons with width/height that break stroke alignment (use `size-*` utilities)
+| Meaning | Icon idea |
+|---------|-----------|
+| Lessons | `BookOpen` |
+| Chart | `CandlestickChart` / `LineChart` |
+| Risk | `Shield` |
+| Journal | `NotebookPen` |
+| Settings | `Settings` |
+| Search | `Search` |
+| Bullish | `TrendingUp` |
+| Bearish | `TrendingDown` |
+| Locked | `Lock` |
+| Completed | `CheckCircle2` |
