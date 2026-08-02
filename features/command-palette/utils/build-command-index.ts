@@ -14,6 +14,13 @@ const TOOL_ITEMS: CommandItem[] = [
     href: "/academy/liquidity",
   },
   {
+    id: "tool-entry-models-academy",
+    kind: "tool",
+    title: "Entry Models Academy",
+    subtitle: "How to enter with confirmation",
+    href: "/academy/entry-models",
+  },
+  {
     id: "tool-market-structure-academy",
     kind: "tool",
     title: "Market Structure Academy",
