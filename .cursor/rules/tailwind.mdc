@@ -1,0 +1,88 @@
+---
+description: TailwindCSS v4 — utilities, cn(), design tokens, avoid arbitrary values when tokens exist
+globs: **/*.{tsx,css}
+---
+
+# Tailwind CSS v4
+
+## Purpose
+
+Maintain a consistent visual language for trading UI. Use design tokens and utility classes; compose with `cn()` for conditional styling.
+
+## Standards
+
+- **Use `cn()`** — Merge classes via `@/lib/utils` (`clsx` + `tailwind-merge`).
+- **Design tokens first** — Prefer CSS variables and theme tokens from `app/globals.css` over hardcoded values.
+- **No arbitrary values** when a token exists — use `rounded-lg` not `rounded-[13px]`.
+- **Semantic colors** — `bg-background`, `text-foreground`, `border-border`, not raw hex.
+- **Responsive mobile-first** — `sm:`, `md:`, `lg:` breakpoints; test chart panels at all sizes.
+- **Dark mode** — Use `dark:` variants or CSS variables that switch with `next-themes`.
+- **Component variants** — Use CVA (`class-variance-authority`) for shadcn-style variant APIs.
+- **No `@apply` in TSX** — Keep utilities in JSX; `@apply` only in global CSS for base layers.
+
+## Good Examples
+
+```tsx
+import { cn } from "@/lib/utils";
+
+interface CardProps {
+  variant?: "default" | "highlight";
+  className?: string;
+  children: React.ReactNode;
+}
+
+export function Card({ variant = "default", className, children }: CardProps) {
+  return (
+    <div
+      className={cn(
+        "rounded-lg border bg-card p-4 text-card-foreground shadow-sm",
+        variant === "highlight" && "border-primary/50 bg-primary/5",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+```
+
+```css
+/* app/globals.css — token definitions */
+@theme {
+  --color-chart-up: oklch(0.72 0.19 142);
+  --color-chart-down: oklch(0.65 0.2 25);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+}
+```
+
+```tsx
+// Token-based chart colors
+<span className="text-[var(--color-chart-up)]">+2.4%</span>
+```
+
+## Bad Examples
+
+```tsx
+// ❌ Arbitrary values when tokens exist
+<div className="rounded-[13px] p-[17px] text-[#1a1a2e]" />
+
+// ❌ Inline style duplicating Tailwind
+<div style={{ padding: "16px", borderRadius: "8px" }} />
+
+// ❌ String concatenation — breaks tailwind-merge dedup
+<div className={"p-4 " + (active ? "bg-blue-500" : "bg-gray-100")} />
+
+// ❌ Raw color classes bypassing theme
+<p className="text-gray-700 dark:text-gray-300" /> // prefer text-muted-foreground
+```
+
+## Checklist
+
+- [ ] All conditional classes go through `cn()`
+- [ ] Colors/spacing/radius use theme tokens, not arbitrary `[...]` values
+- [ ] New tokens added to `globals.css` `@theme` before use in components
+- [ ] CVA used for components with 2+ visual variants
+- [ ] Responsive layout tested for chart/dashboard breakpoints
+- [ ] Dark mode verified — no hardcoded light-only colors
+- [ ] `prettier-plugin-tailwindcss` class order respected

@@ -1,0 +1,76 @@
+---
+description: Design system — use tokens and patterns from design-system/ before inventing new styles
+globs: **/*.{tsx,css}
+---
+
+# Design System
+
+## Purpose
+
+Single source of truth for visual language. Consult `design-system/` before creating new colors, spacing, typography, or component patterns.
+
+## Standards
+
+- **Tokens first** — Colors, spacing, typography, shadows, and durations live in `design-system/` and `app/globals.css`.
+- **Reuse shadcn primitives** — Build from `components/ui/`; extend via CVA variants, don't fork.
+- **Document new patterns** — If a pattern repeats 3+ times, add it to `design-system/patterns/`.
+- **No one-off styling** — If you're copy-pasting class strings, extract a component or pattern.
+- **Trading semantics** — Use `--color-chart-up`, `--color-chart-down`, `--color-neutral` for market data.
+- **Storybook** — Every shared component has a story referencing design-system tokens.
+
+## Good Examples
+
+```tsx
+// Extend shadcn Button with design-system variant
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import type { VariantProps } from "class-variance-authority";
+
+const tradeButtonVariants = cn(
+  buttonVariants({ variant: "default" }),
+  "font-mono tabular-nums", // design-system: trading typography
+);
+
+export function TradeButton(props: React.ComponentProps<typeof Button>) {
+  return <Button className={tradeButtonVariants} {...props} />;
+}
+```
+
+```tsx
+// Reference token docs before hardcoding
+// design-system/tokens/colors.md → --color-chart-up, --color-chart-down
+<p className="font-mono text-sm tabular-nums text-[var(--color-chart-up)]">+1.23%</p>
+```
+
+```md
+<!-- design-system/patterns/stat-card.md -->
+# Stat Card Pattern
+- Label: text-sm text-muted-foreground
+- Value: text-2xl font-semibold tabular-nums
+- Delta: text-sm with chart-up/chart-down token
+```
+
+## Bad Examples
+
+```tsx
+// ❌ Inventing colors outside the token system
+<span className="text-emerald-400">+5%</span>
+<span className="text-red-400">-3%</span>
+
+// ❌ Duplicating a Card layout that exists in design-system
+<div className="rounded-xl border p-6 shadow-lg bg-white dark:bg-zinc-900">
+  {/* same pattern in 5 files */}
+</div>
+
+// ❌ Forking shadcn component into features/
+// features/trading/components/custom-button.tsx — use components/ui/button + variants
+```
+
+## Checklist
+
+- [ ] Checked `design-system/` for existing token or pattern before styling
+- [ ] Market colors use chart-up/chart-down tokens, not Tailwind palette
+- [ ] Built on `components/ui/` primitives, not from scratch
+- [ ] New reusable pattern documented in `design-system/patterns/`
+- [ ] Storybook story references token names in docs/description
+- [ ] Typography for numbers uses `tabular-nums` and `font-mono` per spec

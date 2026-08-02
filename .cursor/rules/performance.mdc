@@ -1,0 +1,94 @@
+---
+description: Performance — image optimization, dynamic imports, code splitting, caching
+globs: **/*.{tsx,ts}
+---
+
+# Performance
+
+## Purpose
+
+Trading dashboards must feel instant. Optimize bundle size, rendering, and data caching without premature abstraction.
+
+## Standards
+
+- **Images** — Always use `next/image` with explicit `width`/`height` or `fill`; prefer WebP/AVIF.
+- **Dynamic import** — Lazy-load heavy client modules (charts, editors, 3D) with `next/dynamic`.
+- **Code split by route** — Feature code stays in `features/`; App Router splits automatically.
+- **RSC for data** — Fetch on the server; avoid shipping fetch logic to the client unnecessarily.
+- **React Query caching** — Set sensible `staleTime`/`gcTime` for market data; don't refetch on every focus.
+- **Memoization** — `useMemo`/`useCallback` only when profiling shows benefit; not by default.
+- **Lists** — Virtualize long trade/order lists (`@tanstack/react-virtual` when needed).
+- **Fonts** — Use `next/font` with `display: swap` and subset weights actually used.
+- **Caching** — Use `unstable_cache`, `revalidate`, or React Query — pick one layer, don't double-cache blindly.
+
+## Good Examples
+
+```tsx
+import dynamic from "next/dynamic";
+import Image from "next/image";
+
+const TradingChart = dynamic(
+  () => import("@/features/charts/components/trading-chart").then((m) => m.TradingChart),
+  { loading: () => <ChartSkeleton />, ssr: false },
+);
+
+export function AssetHeader({ symbol, logoUrl }: { symbol: string; logoUrl: string }) {
+  return (
+    <header className="flex items-center gap-3">
+      <Image src={logoUrl} alt={`${symbol} logo`} width={32} height={32} />
+      <h1>{symbol}</h1>
+      <TradingChart symbol={symbol} />
+    </header>
+  );
+}
+```
+
+```tsx
+// React Query with appropriate staleTime for market data
+export function useTicker(symbol: string) {
+  return useQuery({
+    queryKey: ["ticker", symbol],
+    queryFn: () => fetchTicker(symbol),
+    staleTime: 5_000, // 5s — don't hammer on tab focus
+    refetchInterval: 10_000,
+  });
+}
+```
+
+```tsx
+// Server Component with revalidation
+export const revalidate = 60;
+
+export default async function LessonsPage() {
+  const lessons = await fetchLessons(); // cached per revalidate window
+  return <LessonGrid lessons={lessons} />;
+}
+```
+
+## Bad Examples
+
+```tsx
+// ❌ Raw img tag — no optimization, layout shift
+<img src="/btc.png" />
+
+// ❌ Importing heavy chart lib at page level
+import { TradingChart } from "@/features/charts/components/trading-chart"; // 200kb+ in main bundle
+
+// ❌ useMemo everywhere without need
+const label = useMemo(() => `${symbol}/USD`, [symbol]); // string concat doesn't need memo
+
+// ❌ Fetching same data client-side that RSC already loaded
+"use client";
+useEffect(() => { fetch("/api/lessons").then(...) }, []); // duplicate request
+```
+
+## Checklist
+
+- [ ] All images use `next/image` with dimensions
+- [ ] Heavy client components dynamically imported with loading fallback
+- [ ] Initial data fetched in Server Components where possible
+- [ ] React Query `staleTime` set appropriately per data freshness needs
+- [ ] No duplicate fetch (server + client) for the same resource
+- [ ] Long lists virtualized if > ~100 items rendered
+- [ ] Fonts loaded via `next/font`
+- [ ] Lighthouse/Core Web Vitals checked on dashboard and lesson pages

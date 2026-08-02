@@ -1,0 +1,108 @@
+---
+description: API patterns — route handlers, Server Actions, data fetching conventions
+globs: app/api/**/*,features/**/api/**/*,**/*.{ts,tsx}
+---
+
+# API
+
+## Purpose
+
+Consistent server-side data access and mutations. Route handlers for REST/webhooks; Server Actions for form mutations; feature `api/` modules for fetch logic.
+
+## Standards
+
+- **Feature `api/` modules** — Fetch functions live in `features/<name>/api/`; routes and actions call them.
+- **Server Actions** — Preferred for mutations triggered by user actions (forms, buttons).
+- **Route handlers** — Use for REST endpoints, webhooks, third-party integrations, and client fetch from React Query.
+- **Validate input** — Zod parse on every handler and action (see `security.mdc`).
+- **Return shapes** — Consistent `{ data }` or `{ error, issues }` — never throw raw errors to client.
+- **Typed responses** — Export response types from feature `types/`.
+- **No fetch in components** — Components call hooks; hooks call `api/` functions.
+- **Error handling** — Catch, log server-side, return safe message client-side.
+
+## Good Examples
+
+```tsx
+// features/lessons/api/get-lesson.ts
+import { z } from "zod";
+
+const lessonSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  content: z.string(),
+});
+
+export type Lesson = z.infer<typeof lessonSchema>;
+
+export async function getLesson(slug: string): Promise<Lesson | null> {
+  const res = await fetch(`${process.env.API_URL}/lessons/${slug}`, {
+    next: { revalidate: 300 },
+  });
+  if (!res.ok) return null;
+  const parsed = lessonSchema.safeParse(await res.json());
+  return parsed.success ? parsed.data : null;
+}
+```
+
+```tsx
+// app/api/ticker/[symbol]/route.ts
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getTicker } from "@/features/market/api/get-ticker";
+
+const paramsSchema = z.object({ symbol: z.string().regex(/^[A-Z]{2,10}$/) });
+
+export async function GET(_req: Request, { params }: { params: Promise<{ symbol: string }> }) {
+  const { symbol } = await params;
+  const parsed = paramsSchema.safeParse({ symbol });
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid symbol" }, { status: 400 });
+  }
+
+  const ticker = await getTicker(parsed.data.symbol);
+  if (!ticker) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ data: ticker });
+}
+```
+
+```tsx
+"use server";
+// features/lessons/api/complete-lesson.ts
+export async function completeLesson(input: unknown) {
+  const parsed = completeLessonSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid input" };
+  // auth check, db write, revalidatePath
+  return { success: true };
+}
+```
+
+## Bad Examples
+
+```tsx
+// ❌ Fetch logic inline in component
+useEffect(() => {
+  fetch(`/api/ticker/${symbol}`).then(r => r.json()).then(setData);
+}, [symbol]);
+
+// ❌ Route handler without validation
+export async function POST(req: Request) {
+  const body = await req.json(); // unvalidated
+  await db.insert(body);
+}
+
+// ❌ Business logic in app/api/ route file
+export async function GET() {
+  const lessons = await db.lesson.findMany({ include: { ... 50 lines } });
+}
+```
+
+## Checklist
+
+- [ ] Fetch logic in `features/<name>/api/`, not in routes or components
+- [ ] Server Actions used for user-triggered mutations
+- [ ] Route handlers validate params/body with Zod
+- [ ] Consistent `{ data }` / `{ error }` response shapes
+- [ ] Response types exported from feature types
+- [ ] Auth checked before mutations and sensitive reads
+- [ ] Errors logged server-side; safe messages returned client-side
+- [ ] React Query hooks wrap route handler or server fetch calls

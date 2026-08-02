@@ -1,0 +1,6 @@
+node_modules
+.next
+coverage
+storybook-static
+pnpm-lock.yaml
+*.min.js

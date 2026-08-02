@@ -1,0 +1,59 @@
+---
+description: Project overview — mission, stack, and AI agent workflow for the trading education platform
+alwaysApply: true
+---
+
+# Project
+
+## Mission
+
+AI-native trading education and visualization platform. Help users learn market concepts through interactive lessons, simulated trading, and chart visualization.
+
+## Stack
+
+- **Framework**: Next.js 15 App Router, React 19, TypeScript (strict)
+- **Styling**: TailwindCSS v4, shadcn/ui, design tokens in `design-system/`
+- **Animation**: Motion (Framer Motion successor)
+- **State**: Zustand (client UI), React Query (server data), RHF + Zod (forms)
+- **Icons**: Lucide React
+- **Package manager**: pnpm (>=9)
+
+## AI Agent Workflow
+
+Read **`AGENTS.md`** first. Default pipeline:
+
+`product-manager` → `software-architect` → `ui-architect` → `frontend-engineer` → `animation-engineer` → `performance-engineer`
+
+Testing, accessibility, code review, and documentation generation are **manual** — do not produce them as agent deliverables.
+
+When working on this codebase:
+
+1. **Read relevant rules** — `.cursor/rules/` auto-apply by globs.
+2. **Respect folder structure** — keep `app/` thin; code in `features/`.
+3. **Minimal diffs** — smallest correct change; no unrelated refactors.
+4. **Match conventions** — follow existing patterns in the target feature.
+5. **Validate** — run `pnpm typecheck` and `pnpm lint` before finishing.
+
+## Key Commands
+
+```bash
+pnpm dev              # Start dev server (Turbopack)
+pnpm build            # Production build
+pnpm typecheck        # TypeScript check
+pnpm lint             # ESLint
+```
+
+## Architecture Principles
+
+- **Server-first** — RSC default; client only when needed
+- **Feature modules** — Self-contained under `features/<name>/`
+- **Type-safe boundaries** — Zod at every input boundary
+- **Design system** — Tokens and patterns before one-off styles
+
+## Checklist
+
+- [ ] Read `AGENTS.md` before starting agent tasks
+- [ ] Code placed in correct feature/folder per `folder-structure.mdc`
+- [ ] Typecheck and lint pass
+- [ ] Changes align with project mission — education, not live trading
+- [ ] No secrets committed; env vars documented in `.env.example`

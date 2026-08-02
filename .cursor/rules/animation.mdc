@@ -1,0 +1,101 @@
+---
+description: Motion animations — reduced motion, duration tokens, purposeful micro-interactions
+globs: **/*.{tsx,ts}
+---
+
+# Animation (Motion)
+
+## Purpose
+
+Use Motion (formerly Framer Motion) for purposeful, accessible animations in trading UI — chart transitions, panel reveals, and lesson progress feedback.
+
+## Standards
+
+- **Respect reduced motion** — Always check `prefers-reduced-motion`; disable or simplify animations.
+- **Duration tokens** — Use CSS variables (`--duration-fast`, `--duration-normal`, `--duration-slow`) from the design system.
+- **Purposeful only** — Animate to communicate state change (fill, expand, highlight), not decoration.
+- **Client components** — Motion requires `"use client"`; keep animated leaves small.
+- **Layout animations sparingly** — `layout` prop is expensive; prefer `opacity`/`transform`.
+- **Exit animations** — Wrap lists/modals in `<AnimatePresence>` when items mount/unmount.
+- **Performance** — Animate `transform` and `opacity` only; never `width`/`height` on chart containers.
+
+## Good Examples
+
+```tsx
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+
+const DURATION = {
+  fast: 0.15,
+  normal: 0.25,
+  slow: 0.4,
+} as const;
+
+export function SlidePanel({ open, children }: { open: boolean; children: React.ReactNode }) {
+  const prefersReduced = useReducedMotion();
+
+  return (
+    <motion.div
+      initial={false}
+      animate={{ x: open ? 0 : "100%", opacity: open ? 1 : 0 }}
+      transition={{
+        duration: prefersReduced ? 0 : DURATION.normal,
+        ease: "easeOut",
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+```tsx
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+
+export function ToastStack({ toasts }: { toasts: Toast[] }) {
+  return (
+    <AnimatePresence mode="popLayout">
+      {toasts.map((t) => (
+        <motion.div
+          key={t.id}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2 }}
+        >
+          {t.message}
+        </motion.div>
+      ))}
+    </AnimatePresence>
+  );
+}
+```
+
+## Bad Examples
+
+```tsx
+// ❌ No reduced motion check
+<motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 2 }} />
+
+// ❌ Animating layout-heavy properties on chart wrapper
+<motion.div animate={{ width: expanded ? 800 : 400 }} /> // use transform: scaleX
+
+// ❌ Animation on every list item on scroll
+items.map((i) => <motion.div whileInView={{ opacity: 1 }} />); // stagger overload
+
+// ❌ "use client" on entire page just for one animation
+"use client";
+export default function DashboardPage() { /* ... */ }
+```
+
+## Checklist
+
+- [ ] `useReducedMotion()` checked; instant transition when preferred
+- [ ] Durations use design-system tokens, not magic numbers
+- [ ] Only `transform` and `opacity` animated on performance-critical UI
+- [ ] `AnimatePresence` used for conditional mount/unmount
+- [ ] Motion boundary is a leaf component, not a page layout
+- [ ] Animations communicate state (success, error, expand) — not decorative loops

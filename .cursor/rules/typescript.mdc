@@ -1,0 +1,91 @@
+---
+description: TypeScript strict mode — no any, type-only imports, explicit return types on public APIs
+globs: **/*.{ts,tsx}
+---
+
+# TypeScript
+
+## Purpose
+
+Enforce type safety across the trading platform. Strict TypeScript catches bugs at compile time — critical for financial data, form validation, and API contracts.
+
+## Standards
+
+- **Strict mode** — `strict: true`, `noUncheckedIndexedAccess`, `noImplicitOverride` (already in `tsconfig.json`).
+- **No `any`** — Use `unknown` + narrowing, generics, or Zod-inferred types.
+- **Type imports** — `import type { Foo } from "..."` for type-only symbols.
+- **Explicit exports** — Public hooks, utilities, and store selectors have explicit return types.
+- **Zod inference** — Derive form/API types from schemas: `type TradeForm = z.infer<typeof tradeSchema>`.
+- **Discriminated unions** — Model order states, lesson progress, and API results with tagged unions.
+- **Null safety** — Prefer optional chaining; avoid non-null assertions (`!`) unless provably safe.
+- **Path aliases** — Use `@/` imports; never `../../../`.
+
+## Good Examples
+
+```tsx
+import type { ReactNode } from "react";
+import type { z } from "zod";
+import { tradeSchema } from "@/features/trading/schemas/trade-schema";
+
+type TradeFormValues = z.infer<typeof tradeSchema>;
+
+type OrderStatus =
+  | { status: "pending"; createdAt: Date }
+  | { status: "filled"; filledAt: Date; price: number }
+  | { status: "cancelled"; reason: string };
+
+export function formatOrder(order: OrderStatus): string {
+  switch (order.status) {
+    case "pending":
+      return "Pending";
+    case "filled":
+      return `Filled @ ${order.price}`;
+    case "cancelled":
+      return `Cancelled: ${order.reason}`;
+  }
+}
+
+function parseApiError(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return "Unknown error";
+}
+```
+
+```tsx
+// Explicit return type on exported hook
+export function useLessonProgress(lessonId: string): {
+  progress: number;
+  isLoading: boolean;
+} {
+  // ...
+}
+```
+
+## Bad Examples
+
+```tsx
+// ❌ any erases all safety
+function handleResponse(data: any) {
+  return data.trades[0].price; // runtime crash waiting to happen
+}
+
+// ❌ Value import for types only (hurts tree-shaking)
+import { ReactNode } from "react";
+
+// ❌ Non-null assertion without proof
+const price = trades[0]!.price;
+
+// ❌ Casting instead of narrowing
+const user = response as User; // use Zod parse or type guard
+```
+
+## Checklist
+
+- [ ] No `any` — ESLint `@typescript-eslint/no-explicit-any` passes
+- [ ] Type-only imports use `import type`
+- [ ] Public API functions/hooks have explicit return types
+- [ ] Form and API types derived from Zod schemas where applicable
+- [ ] Union types used for finite state machines (orders, lessons, auth)
+- [ ] `unknown` used at boundaries; narrowed before use
+- [ ] No `@ts-ignore` / `@ts-expect-error` without a linked issue comment
+- [ ] `pnpm typecheck` passes with zero errors

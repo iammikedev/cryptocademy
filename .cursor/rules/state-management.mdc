@@ -1,0 +1,102 @@
+---
+description: State management — when to use React state, Context, Zustand, React Query, or Server Actions
+globs: **/*.{tsx,ts}
+---
+
+# State Management
+
+## Purpose
+
+Pick the simplest state tool for each job. Avoid global state sprawl in a data-heavy trading UI.
+
+## Decision Matrix
+
+| Need | Tool |
+|------|------|
+| Component-local UI (toggle, input) | `useState` / `useReducer` |
+| Theme, auth session, i18n (rarely changing) | React Context |
+| Client UI state shared across feature (chart interval, panel layout) | Zustand in `features/<name>/stores/` |
+| Server/async data (prices, lessons, user profile) | React Query |
+| Mutations with cache invalidation | React Query `useMutation` + Server Actions |
+| Form input | React Hook Form (local) |
+| Server-owned data (initial page load) | RSC fetch → pass as props |
+
+## Standards
+
+- **Server first** — If data can live on the server, don't put it in client state.
+- **Zustand per feature** — Stores live in `features/<name>/stores/`; not a global junk drawer.
+- **Selectors** — Use atomic selectors: `useStore((s) => s.interval)` to minimize re-renders.
+- **React Query keys** — Hierarchical: `["ticker", symbol]`, `["lessons", slug]`.
+- **No syncing** — Don't mirror React Query data into Zustand; pick one source of truth.
+- **Optimistic updates** — Only with React Query mutations; rollback on error.
+
+## Good Examples
+
+```tsx
+// Zustand — feature UI state
+// features/charts/stores/chart-store.ts
+import { create } from "zustand";
+
+interface ChartStore {
+  interval: "1m" | "5m" | "1h";
+  setInterval: (interval: ChartStore["interval"]) => void;
+}
+
+export const useChartStore = create<ChartStore>((set) => ({
+  interval: "5m",
+  setInterval: (interval) => set({ interval }),
+}));
+
+// Atomic selector in component
+const interval = useChartStore((s) => s.interval);
+```
+
+```tsx
+// React Query — server data
+export function useLessons() {
+  return useQuery({
+    queryKey: ["lessons"],
+    queryFn: fetchLessons,
+    staleTime: 60_000,
+  });
+}
+```
+
+```tsx
+// Server Action mutation + cache invalidation
+const mutation = useMutation({
+  mutationFn: completeLesson,
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lessons"] }),
+});
+```
+
+## Bad Examples
+
+```tsx
+// ❌ Zustand for server data
+const useStore = create((set) => ({
+  lessons: [],
+  fetchLessons: async () => { /* use React Query */ },
+}));
+
+// ❌ React Context for frequently changing data (re-renders everything)
+<PriceContext.Provider value={{ price, setPrice }}>
+
+// ❌ Prop drilling 5 levels when Zustand selector would work
+<Chart interval={interval} onInterval={setInterval} ... />
+
+// ❌ useEffect to sync query → local state
+const { data } = useQuery(...);
+const [lessons, setLessons] = useState([]);
+useEffect(() => { if (data) setLessons(data); }, [data]);
+```
+
+## Checklist
+
+- [ ] Chose the simplest tool per the decision matrix
+- [ ] Server data fetched via RSC or React Query, not Zustand
+- [ ] Zustand stores scoped to `features/<name>/stores/`
+- [ ] Atomic selectors used to prevent unnecessary re-renders
+- [ ] No duplicate state (Query data copied into local/Zustand state)
+- [ ] Mutations invalidate relevant query keys
+- [ ] Form state stays in React Hook Form, not global store

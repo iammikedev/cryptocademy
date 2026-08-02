@@ -1,0 +1,79 @@
+---
+description: Project folder structure — where code belongs in this trading education platform
+alwaysApply: true
+---
+
+# Folder Structure
+
+## Purpose
+
+Predictable code organization for humans and AI agents. Every file has one obvious home.
+
+## Directory Map
+
+```
+app/                    # Next.js routes ONLY — thin compositors
+features/<name>/        # Feature modules (self-contained)
+  components/           # Feature-specific UI
+  hooks/                # Feature-specific hooks
+  stores/               # Feature Zustand stores
+  api/                  # Feature data fetching / Server Actions
+  schemas/              # Feature Zod schemas
+  types/                # Feature-local types
+components/
+  ui/                   # shadcn primitives (Button, Dialog, Input…)
+  layout/               # App shells (Sidebar, Header, Footer)
+shared/                 # Cross-feature reusable code (not generic enough for lib/)
+lib/                    # Pure utilities, third-party clients (query-client, utils)
+hooks/                  # Shared hooks used by 2+ features
+types/                  # Shared TypeScript types
+utils/                  # Shared pure helper functions
+design-system/          # Token docs, pattern docs, visual specs
+architecture/           # Architecture decision records (ADRs)
+docs/                   # Engineering documentation
+tests/                  # Global test setup, fixtures, e2e specs
+```
+
+## Standards
+
+- **`app/` is thin** — Import from `features/`; no business logic, no Zod schemas, no stores.
+- **Feature colocation** — Everything for "lessons" lives under `features/lessons/`.
+- **No cross-feature imports** — `features/trading/` must not import from `features/lessons/`. Extract to `shared/`.
+- **`components/ui/`** — shadcn only; never feature-specific.
+- **`lib/` vs `utils/`** — `lib/` for configured clients and framework glue; `utils/` for pure stateless functions.
+- **Path aliases** — `@/features/*`, `@/shared/*`, `@/lib/*`, etc. (see `tsconfig.json`).
+
+## Good Examples
+
+```
+features/orders/
+  components/order-form.tsx
+  hooks/use-order-submit.ts
+  stores/order-store.ts
+  api/submit-order.ts
+  schemas/order-schema.ts
+
+app/(dashboard)/orders/page.tsx   → imports from features/orders/
+shared/components/data-table.tsx  → used by orders AND portfolio
+components/ui/button.tsx          → shadcn primitive
+```
+
+## Bad Examples
+
+```
+app/orders/page.tsx               → 200 lines of form logic ❌
+features/trading/components/ui/button.tsx  → shadcn belongs in components/ui/ ❌
+features/a/import from features/b/         → cross-feature ❌
+lib/format-price.ts               → pure fn belongs in utils/ ❌
+utils/query-client.ts             → client config belongs in lib/ ❌
+```
+
+## Checklist
+
+- [ ] New code placed in the correct directory per the map above
+- [ ] `app/` files are thin route compositors
+- [ ] Feature code colocated under `features/<name>/`
+- [ ] No cross-feature imports
+- [ ] shadcn components only in `components/ui/`
+- [ ] Shared code extracted to `shared/` when 2+ features need it
+- [ ] Path aliases used, no deep relative imports

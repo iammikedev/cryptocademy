@@ -1,0 +1,84 @@
+---
+description: Naming conventions — files, components, hooks, stores, types, and constants
+globs: **/*
+---
+
+# Naming
+
+## Purpose
+
+Consistent naming makes code searchable and predictable for humans and AI agents.
+
+## Standards
+
+### Files & Directories
+- **kebab-case** for all files and folders: `use-lesson-progress.ts`, `chart-store.ts`
+- **Suffix by type**: `*.tsx` components, `*.test.ts` tests, `*-schema.ts` Zod, `*-store.ts` Zustand
+- **Feature folders**: singular or plural matching domain: `features/lessons/`, `features/trading/`
+
+### Components
+- **PascalCase** export: `export function TradeForm() {}`
+- **File matches export**: `trade-form.tsx` → `TradeForm`
+- **Layout components**: suffix with role: `DashboardShell`, `LessonLayout`
+
+### Hooks
+- **Prefix `use`**: `useLessonProgress`, `useTicker`
+- **File**: `use-lesson-progress.ts`
+
+### Stores
+- **Hook prefix `use` + `Store` suffix**: `useChartStore`, `useOrderStore`
+- **File**: `chart-store.ts`
+- **Actions**: verb-noun: `setInterval`, `addOrder`, `resetFilters`
+
+### Types & Schemas
+- **Types**: PascalCase nouns: `TradeFormValues`, `LessonStatus`
+- **Schemas**: camelCase + `Schema`: `tradeSchema`, `lessonSchema`
+- **Enums/unions**: PascalCase type, lowercase values: `{ status: "pending" | "filled" }`
+
+### Constants
+- **SCREAMING_SNAKE** for true constants: `MAX_ORDER_SIZE`, `DEFAULT_INTERVAL`
+- **Grouped objects** for related config: `const DURATION = { fast: 150, normal: 250 } as const`
+
+### API Functions
+- **Verb prefix**: `getLesson`, `fetchTicker`, `submitOrder`, `completeLesson`
+
+## Good Examples
+
+```
+features/trading/
+  components/trade-form.tsx          → TradeForm
+  hooks/use-order-submit.ts          → useOrderSubmit
+  stores/order-store.ts              → useOrderStore
+  schemas/trade-schema.ts            → tradeSchema, TradeFormValues
+  api/submit-order.ts                → submitOrder
+  types/order.types.ts               → Order, OrderStatus
+```
+
+```tsx
+export const MAX_TRADE_QUANTITY = 1_000_000;
+
+export type OrderStatus = "pending" | "filled" | "cancelled";
+
+export function useOrderSubmit() { /* ... */ }
+```
+
+## Bad Examples
+
+```
+TradeForm.tsx                        → use kebab-case files ❌
+features/Trading/                    → use lowercase ❌
+use-orderSubmit.ts                   → inconsistent casing ❌
+data.ts                              → too vague ❌
+utils2.ts                            → meaningless ❌
+IOrderInterface                      → no I-prefix ❌
+```
+
+## Checklist
+
+- [ ] Files and folders are kebab-case
+- [ ] Component exports are PascalCase matching filename
+- [ ] Hooks start with `use`; stores end with `Store`
+- [ ] Schemas suffixed with `Schema`; types are PascalCase
+- [ ] API functions use verb prefixes (`get`, `fetch`, `submit`, `create`)
+- [ ] Constants use SCREAMING_SNAKE; no magic strings in logic
+- [ ] Names are descriptive — no `data.ts`, `helper.ts`, `utils2.ts`

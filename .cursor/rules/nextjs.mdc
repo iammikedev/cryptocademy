@@ -1,0 +1,106 @@
+---
+description: Next.js App Router patterns — RSC default, client boundaries, streaming, parallel/dynamic routes
+globs: app/**/*.{ts,tsx},features/**/*.{ts,tsx}
+---
+
+# Next.js App Router
+
+## Purpose
+
+Keep routes thin and server-first. Use React Server Components (RSC) by default; add `"use client"` only when the browser is required. Leverage streaming, parallel routes, and dynamic segments for trading education flows (charts, lessons, dashboards).
+
+## Standards
+
+- **RSC default** — Pages and layouts are Server Components unless they need hooks, events, or browser APIs.
+- **Thin `app/`** — Route files compose feature modules; business logic lives in `features/`.
+- **Client boundary** — Push `"use client"` as deep as possible (leaf components, not layouts).
+- **Data fetching** — Fetch in Server Components with `async`/`await`; use React Query only for client-side refetch/polling.
+- **Streaming** — Wrap slow sections in `<Suspense>` with meaningful fallbacks.
+- **Parallel routes** — Use `@slot` folders for split-pane layouts (e.g., chart + order book).
+- **Dynamic routes** — Use `[param]` and `generateStaticParams` for lesson/asset slugs when SEO matters.
+- **Metadata** — Export `metadata` or `generateMetadata` from page/layout files.
+- **Imports** — Use `@/` path aliases; never relative imports that escape feature boundaries.
+
+## Good Examples
+
+```tsx
+// app/(dashboard)/lessons/[slug]/page.tsx — thin route
+import { Suspense } from "react";
+import { LessonContent } from "@/features/lessons/components/lesson-content";
+import { LessonSkeleton } from "@/features/lessons/components/lesson-skeleton";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return { title: `Lesson: ${slug}` };
+}
+
+export default async function LessonPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return (
+    <Suspense fallback={<LessonSkeleton />}>
+      <LessonContent slug={slug} />
+    </Suspense>
+  );
+}
+```
+
+```tsx
+// features/charts/components/price-chart.tsx — client leaf
+"use client";
+
+import { useChartStore } from "@/features/charts/stores/chart-store";
+
+export function PriceChart({ symbol }: { symbol: string }) {
+  const interval = useChartStore((s) => s.interval);
+  // hooks, canvas, WebSocket — client-only concerns
+  return <canvas aria-label={`${symbol} price chart`} />;
+}
+```
+
+```tsx
+// app/dashboard/@chart/page.tsx — parallel route slot
+import { ChartPanel } from "@/features/charts/components/chart-panel";
+
+export default function ChartSlot() {
+  return <ChartPanel />;
+}
+```
+
+## Bad Examples
+
+```tsx
+// ❌ "use client" at page level when only a child needs interactivity
+"use client";
+export default function Page() {
+  const [open, setOpen] = useState(false); // forces entire page client-side
+  return <Dashboard onToggle={setOpen} />;
+}
+```
+
+```tsx
+// ❌ Business logic and API calls directly in app/ route
+export default async function Page() {
+  const res = await fetch("https://api.example.com/trades"); // use features/<name>/api/
+  const data = await res.json();
+  return <div>{data.map(...)}</div>; // use feature components
+}
+```
+
+```tsx
+// ❌ Blocking the whole page instead of streaming
+export default async function Page() {
+  const slow = await fetchSlowData(); // no Suspense — TTFB suffers
+  return <HeavyChart data={slow} />;
+}
+```
+
+## Checklist
+
+- [ ] Route file under `app/` is thin (< ~30 lines) and composes from `features/`
+- [ ] No unnecessary `"use client"` — boundary is at the leaf that needs it
+- [ ] Async Server Components fetch data; no `useEffect` for initial load
+- [ ] Slow UI wrapped in `<Suspense>` with skeleton/fallback
+- [ ] `params`/`searchParams` typed and awaited (Next.js 15 async params)
+- [ ] Parallel/dynamic routes used where layout demands independent slots or slugs
+- [ ] `metadata`/`generateMetadata` set for public pages
+- [ ] No cross-feature imports — go through `shared/` if reused

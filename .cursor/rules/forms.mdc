@@ -1,0 +1,101 @@
+---
+description: Forms with React Hook Form and Zod — schemas, validation, error display
+globs: **/*.{tsx,ts}
+---
+
+# Forms (RHF + Zod)
+
+## Purpose
+
+Type-safe, accessible forms for trade simulation, settings, and lesson interactions. Single schema source of truth for validation and types.
+
+## Standards
+
+- **Schema first** — Define Zod schema in `features/<name>/schemas/`; infer types from it.
+- **zodResolver** — Connect RHF to Zod via `@hookform/resolvers/zod`.
+- **shadcn Form** — Use `Form`, `FormField`, `FormItem`, `FormLabel`, `FormMessage` from `components/ui/form`.
+- **Server validation too** — Client schema mirrors server; re-validate in Server Actions.
+- **Default values** — Provide typed defaults matching schema shape.
+- **Error display** — Show field-level errors via `FormMessage`; form-level via toast or alert.
+- **Submit state** — Disable submit button during `isSubmitting`; show loading indicator.
+- **Reset on success** — Call `form.reset()` or redirect after successful submission.
+
+## Good Examples
+
+```tsx
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+const tradeSchema = z.object({
+  symbol: z.string().min(1, "Symbol is required").toUpperCase(),
+  quantity: z.coerce.number().positive("Must be positive"),
+  side: z.enum(["buy", "sell"]),
+});
+
+type TradeFormValues = z.infer<typeof tradeSchema>;
+
+export function TradeForm({ onSubmit }: { onSubmit: (data: TradeFormValues) => Promise<void> }) {
+  const form = useForm<TradeFormValues>({
+    resolver: zodResolver(tradeSchema),
+    defaultValues: { symbol: "", quantity: 0, side: "buy" },
+  });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="symbol"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Symbol</FormLabel>
+              <FormControl>
+                <Input placeholder="BTC" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? "Submitting…" : "Place trade"}
+        </Button>
+      </form>
+    </Form>
+  );
+}
+```
+
+## Bad Examples
+
+```tsx
+// ❌ Manual validation duplicating Zod
+const [error, setError] = useState("");
+if (!symbol) setError("Required"); // schema should handle this
+
+// ❌ Untyped form
+const form = useForm(); // no generic, no resolver
+
+// ❌ Inline schema in component file
+const schema = z.object({ ... }); // belongs in features/<name>/schemas/
+
+// ❌ Client-only validation — server action accepts raw input
+"use server";
+export async function createTrade(data: TradeFormValues) { /* no re-parse */ }
+```
+
+## Checklist
+
+- [ ] Zod schema defined in `features/<name>/schemas/`
+- [ ] Form type inferred via `z.infer<typeof schema>`
+- [ ] `zodResolver` connected to `useForm`
+- [ ] shadcn Form components used for consistent field structure
+- [ ] Server Action re-validates with the same schema
+- [ ] Submit button disabled during submission
+- [ ] Field and form-level errors displayed to user
+- [ ] Default values provided and typed
