@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import type { JournalEntry, JournalEntryDraft } from "@/features/journal/types";
+import { useProgressStore } from "@/features/progress/stores/progress-store";
 
 let entryIdCounter = 0;
 function nextEntryId(): string {
@@ -28,6 +29,7 @@ export const useJournalStore = create<JournalState>()(
           createdAt: draft.createdAt ?? Date.now(),
         };
         set({ entries: [entry, ...get().entries] });
+        useProgressStore.getState().dispatch("JOURNAL_CREATED", { entryId: entry.id });
         return entry;
       },
 

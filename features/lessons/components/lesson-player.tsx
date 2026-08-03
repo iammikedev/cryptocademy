@@ -47,6 +47,8 @@ export function LessonPlayer({ lesson, level, keyTerms = [] }: LessonPlayerProps
   const completeLesson = useProgressStore((state) => state.completeLesson);
   const bumpStreak = useProgressStore((state) => state.bumpStreak);
   const recordQuizCorrect = useProgressStore((state) => state.recordQuizCorrect);
+  const dispatch = useProgressStore((state) => state.dispatch);
+  const [quizFailCount, setQuizFailCount] = useState(0);
 
   const steps = lesson.steps;
   const step = steps[stepIndex];
@@ -65,6 +67,23 @@ export function LessonPlayer({ lesson, level, keyTerms = [] }: LessonPlayerProps
 
   function goNext() {
     if (isLastStep) {
+      const quizSteps = steps.filter((entry) => entry.type === "quiz");
+      if (quizSteps.length > 0) {
+        const answered = quizSteps.every((entry) => quizResults[entry.id] !== undefined);
+        if (answered) {
+          const correctCount = quizSteps.filter((entry) => quizResults[entry.id] === true).length;
+          const perfect = correctCount === quizSteps.length;
+          const passed = correctCount / quizSteps.length >= 0.7;
+          if (passed) {
+            dispatch("QUIZ_PASSED", {
+              quizId: lesson.id,
+              scorePercent: Math.round((correctCount / quizSteps.length) * 100),
+              perfect,
+              failCountBeforePass: quizFailCount,
+            });
+          }
+        }
+      }
       completeLesson(lesson.id);
       bumpStreak();
       router.push(`/learn/${level}`);
@@ -84,6 +103,9 @@ export function LessonPlayer({ lesson, level, keyTerms = [] }: LessonPlayerProps
       }
       if (correct) {
         recordQuizCorrect();
+      } else {
+        setQuizFailCount((count) => count + 1);
+        dispatch("QUIZ_FAILED", { quizId: `${lesson.id}:${stepId}` });
       }
       return { ...previous, [stepId]: correct };
     });

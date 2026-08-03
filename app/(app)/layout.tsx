@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/layout";
 import { CommandPaletteProvider } from "@/features/command-palette";
-import { ProgressHydrator } from "@/features/progress";
+import { ProgressHydrator, ProgressionProvider } from "@/features/progress";
 import { AuthHydrator } from "@/features/saas";
 
 export default function AppGroupLayout({ children }: { children: ReactNode }) {
@@ -11,7 +11,9 @@ export default function AppGroupLayout({ children }: { children: ReactNode }) {
       <ProgressHydrator />
       <AuthHydrator />
       <CommandPaletteProvider />
-      <AppShell>{children}</AppShell>
+      <ProgressionProvider>
+        <AppShell>{children}</AppShell>
+      </ProgressionProvider>
     </>
   );
 }

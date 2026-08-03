@@ -1,1 +1,1 @@
-export type ExperiencePath = "beginner" | "spot" | "intermediate";
+export type { ExperiencePath } from "@/features/progress/types/mission";
