@@ -47,6 +47,7 @@ const TOOL_ITEMS: CommandItem[] = [
   { id: "tool-risk", kind: "tool", title: "Risk tools", subtitle: "Tool", href: "/tools/risk" },
   { id: "tool-glossary", kind: "tool", title: "Glossary", subtitle: "Term reference", href: "/glossary" },
   { id: "tool-achievements", kind: "tool", title: "Achievements", subtitle: "Badges & streak", href: "/achievements" },
+  { id: "tool-profile", kind: "tool", title: "Profile", subtitle: "Level, XP & missions", href: "/profile" },
 ];
 
 /** Assembles the full searchable index once per palette session — lessons, glossary terms, scenarios, and static tool links. */

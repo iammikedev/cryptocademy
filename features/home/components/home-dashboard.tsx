@@ -7,7 +7,15 @@ import { ChartCanvas, generateCandles } from "@/features/chart";
 import { DailyTip } from "@/features/home/components/daily-tip";
 import { NextLessonCard } from "@/features/home/components/next-lesson-card";
 import { OnboardingPrompt } from "@/features/home/components/onboarding-prompt";
-import { DailyGoalCard, StreakWidget, WeeklyGoalCard } from "@/features/progress";
+import {
+  DailyGoalCard,
+  DailyMissionsCard,
+  OverallProgressCard,
+  StreakWidget,
+  WeeklyGoalCard,
+  WeeklyMissionsCard,
+  XpCard,
+} from "@/features/progress";
 import { DisclaimerBanner } from "@/shared/components/disclaimer-banner";
 import { SimulatedBadge } from "@/shared/components/simulated-badge";
 
@@ -52,9 +60,19 @@ export function HomeDashboard() {
         <StreakWidget />
       </div>
 
+      <div className="grid gap-4 lg:grid-cols-2">
+        <XpCard />
+        <OverallProgressCard />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <DailyGoalCard />
         <WeeklyGoalCard />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <DailyMissionsCard />
+        <WeeklyMissionsCard />
       </div>
 
       <Card>

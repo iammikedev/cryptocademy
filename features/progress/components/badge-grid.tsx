@@ -1,75 +1,46 @@
 "use client";
 
-import { BookOpenCheck, Flame, HelpCircle } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { StaggerGroup, StaggerItem } from "@/components/motion";
+import { AchievementCard } from "@/features/progress/components/achievement-card";
+import { AchievementFilters } from "@/features/progress/components/achievement-filters";
+import { ProgressRing } from "@/features/progress/components/progress-ring";
+import { useAchievements } from "@/features/progress/hooks/use-achievements";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useProgressStore } from "@/features/progress/stores/progress-store";
-import { cn } from "@/lib/utils";
-
-interface AchievementProgress {
-  completedLessonCount: number;
-  quizzesCorrect: number;
-  streakDays: number;
-}
-
-interface AchievementDefinition {
-  id: string;
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  isUnlocked: (progress: AchievementProgress) => boolean;
-}
-
-const ACHIEVEMENTS: AchievementDefinition[] = [
-  {
-    id: "first-lesson",
-    title: "First Lesson",
-    description: "Complete your first lesson.",
-    icon: BookOpenCheck,
-    isUnlocked: (progress) => progress.completedLessonCount >= 1,
-  },
-  {
-    id: "first-quiz",
-    title: "Quiz Starter",
-    description: "Answer a quiz question correctly.",
-    icon: HelpCircle,
-    isUnlocked: (progress) => progress.quizzesCorrect >= 1,
-  },
-  {
-    id: "streak-3",
-    title: "3-Day Streak",
-    description: "Stay active three days in a row.",
-    icon: Flame,
-    isUnlocked: (progress) => progress.streakDays >= 3,
-  },
-];
-
+/** @deprecated Prefer AchievementGallery — kept as alias for existing imports. */
 export function BadgeGrid() {
-  const completedLessonCount = useProgressStore((state) => state.completedLessonIds.length);
-  const quizzesCorrect = useProgressStore((state) => state.quizzesCorrect);
-  const streakDays = useProgressStore((state) => state.streakDays);
-  const progress: AchievementProgress = { completedLessonCount, quizzesCorrect, streakDays };
+  return <AchievementGallery />;
+}
+
+export function AchievementGallery() {
+  const { filtered, filters, setFilters, completionPercent, unlockedCount, total } = useAchievements();
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      {ACHIEVEMENTS.map(({ id, title, description, icon: Icon, isUnlocked }) => {
-        const unlocked = isUnlocked(progress);
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/8 bg-card/70 p-4">
+        <div>
+          <p className="text-sm text-muted-foreground">Collection progress</p>
+          <p className="text-lg font-semibold text-foreground">
+            {unlockedCount} / {total} unlocked
+          </p>
+        </div>
+        <ProgressRing progress={completionPercent} size={64} label={`${completionPercent}%`} />
+      </div>
 
-        return (
-          <Card key={id} className={cn(!unlocked && "opacity-60")}>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <Icon className={cn("size-5", unlocked ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
-              <Badge variant={unlocked ? "success" : "outline"}>{unlocked ? "Unlocked" : "Locked"}</Badge>
-            </CardHeader>
-            <CardContent>
-              <CardTitle className="text-base">{title}</CardTitle>
-              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-            </CardContent>
-          </Card>
-        );
-      })}
+      <AchievementFilters filters={filters} onChange={setFilters} />
+
+      {filtered.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-muted-foreground">
+          No achievements match these filters.
+        </p>
+      ) : (
+        <StaggerGroup className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((achievement) => (
+            <StaggerItem key={achievement.id}>
+              <AchievementCard achievement={achievement} />
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
+      )}
     </div>
   );
 }

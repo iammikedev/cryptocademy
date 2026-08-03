@@ -9,6 +9,7 @@ import {
   GraduationCap,
   NotebookPen,
   Settings,
+  UserRound,
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
@@ -32,6 +33,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Tools", href: "/tools/position-size", icon: Wrench },
   { label: "Glossary", href: "/glossary", icon: BookOpen },
   { label: "Achievements", href: "/achievements", icon: Award },
+  { label: "Profile", href: "/profile", icon: UserRound },
   { label: "Tutor", href: "/tutor", icon: Bot },
   { label: "Settings", href: "/settings", icon: Settings },
 ];

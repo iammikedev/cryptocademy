@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import type { Candle } from "@/features/chart/types/candle";
 import { generateCandles } from "@/features/chart/utils/generate-candles";
+import { useProgressStore } from "@/features/progress/stores/progress-store";
 import { getScenario } from "@/features/simulator/utils/scenarios";
 import {
   calculatePnl,
@@ -132,6 +133,10 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
     };
 
     set({ openPosition: position, mistakes, status: "trading" });
+    useProgressStore.getState().dispatch("TRADE_OPENED", {
+      tradeId: position.id,
+      riskPercent: position.riskPercent,
+    });
   },
 
   updateStop: (stop) => {
@@ -235,6 +240,28 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
       status: "debrief",
       pendingPlan: EMPTY_PLAN,
     });
+
+    const progress = useProgressStore.getState();
+    if (result.score >= 70) {
+      progress.dispatch("TRADE_CORRECT", {
+        tradeId: closedTrade.id,
+        riskReward:
+          closedTrade.stop !== null
+            ? Math.abs(closedTrade.exit - closedTrade.entry) /
+              Math.max(0.0001, Math.abs(closedTrade.entry - closedTrade.stop))
+            : undefined,
+      });
+    }
+    if (closedTrade.hadPlan && result.score >= 70) {
+      progress.dispatch("PLAN_HOLD_COMPLETE", {});
+    }
+    // Treat a strong debrief as finishing the scenario session.
+    if (result.score >= 80) {
+      progress.dispatch("SIMULATION_FINISHED", {
+        scenarioId: scenario.id,
+        processScore: result.score,
+      });
+    }
 
     get().checkDailyLossHalt();
   },

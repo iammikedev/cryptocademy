@@ -8,7 +8,6 @@ export const PROGRESS_STORAGE_KEY = "cfa-progress";
 export const JOURNAL_STORAGE_KEY = "cfa-journal";
 const EXPORT_FORMAT_VERSION = 1;
 
-const badgeIdSchema = z.enum(["first-sim-trade", "process-score-80", "journal-first"]);
 const experiencePathSchema = z.enum(["beginner", "spot", "intermediate"]);
 const journalEmotionSchema = z.enum([
   "calm",
@@ -50,7 +49,7 @@ const progressSnapshotSchema = z.object({
   reducedMotion: z.boolean(),
   dailyGoalDone: z.boolean(),
   quizzesCorrect: z.number(),
-  unlockedBadgeIds: z.array(badgeIdSchema),
+  unlockedBadgeIds: z.array(z.string()),
 });
 
 const userDataExportSchema = z.object({
