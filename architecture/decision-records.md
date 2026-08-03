@@ -206,6 +206,34 @@ Mistake taxonomy (no stop, oversized, moved stop away, FOMO entry, revenge re-en
 
 ---
 
+## ADR-009: Candlestick Engine as platform chart core
+
+**Status:** Accepted  
+**Date:** 2026-08-03  
+**Context:** Lessons, quizzes, replay, and paper trading need one reusable chart surface. Prompt layouts suggested top-level `chart/` folders; the repo already standardizes feature modules. A second scenario engine (`trading-engine`) already covers checkpointed lesson sims.
+
+**Decision:**
+
+- Ship the production chart platform as `features/candlestick-engine/` (Canvas, replay, drawings, indicators, SMC, trade mode, lesson/quiz/simulation APIs)
+- Keep `features/trading-engine/` for scripted scenario/checkpoint playback
+- Compose both only in thin `app/` routes — no cross-feature imports
+- Mock data: deterministic generators + `public/mock-data/btcusdt-5k.json`
+- Document in [module-14-candlestick-engine.md](./module-14-candlestick-engine.md)
+
+**Consequences:**
+
+- Curriculum features consume `@/features/candlestick-engine` for general charts
+- Scenario-heavy lessons may still use `trading-engine` checkpoints
+- Shared contracts, if needed later, move to `shared/`
+
+**Alternatives considered:**
+
+- **Expand only `trading-engine`** — overloaded with scenario semantics
+- **Top-level `chart/` package** — breaks feature-folder conventions
+- **Third-party charting SDK** — fights education/replay/animation goals and visual originality
+
+---
+
 ## Index
 
 | ADR | Title | Status |
@@ -218,3 +246,4 @@ Mistake taxonomy (no stop, oversized, moved stop away, FOMO entry, revenge re-en
 | 006 | Dark-mode-only product theme | Accepted |
 | 007 | Process-scored simulator | Accepted |
 | 008 | Complete design token system | Accepted |
+| 009 | Candlestick Engine as platform chart core | Accepted |
