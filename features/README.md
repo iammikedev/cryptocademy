@@ -36,6 +36,7 @@ features/<name>/
 | `lessons` | Lesson player, quiz, interactives | Implemented (L1–L9 content) |
 | `chart` | SVG candlestick chart, overlays, seeded candles | Implemented |
 | `trading-engine` | Educational simulation engine (playback, scenarios, canvas) | Implemented |
+| `candlestick-engine` | Production chart platform (Canvas, replay, drawings, indicators, SMC, lesson/quiz/sim APIs) | Implemented |
 | `onboarding` | First-run pathing and risk pledge | Implemented |
 | `glossary` | Trading term definitions | Implemented |
 | `progress` | XP, streaks, badges, goals, local persistence | Implemented |
