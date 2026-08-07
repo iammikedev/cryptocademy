@@ -46,7 +46,7 @@ features/<name>/
 | `analytics` | Skill radar, process equity, revenge patterns | Implemented |
 | `command-palette` | ⌘K jump to lessons/tools/scenarios | Implemented |
 | `replay` | Historical candle scrub (hide future) | Implemented |
-| `settings` | Prefs, export/import, links to account/billing | Implemented |
+| `settings` | Modular prefs hub: appearance, learning, trading, simulator, a11y, privacy, export/import | Implemented |
 | `saas` | Mock auth, plans, entitlements, sync scaffold | Scaffold (Phase 5) |
 | `cms` | Local content authoring (Pro) | Scaffold (Phase 5) |
 | `tutor` | Curriculum-bound canned Q&A (Pro) | Scaffold (Phase 5) |
