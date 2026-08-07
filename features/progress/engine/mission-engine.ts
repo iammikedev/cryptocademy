@@ -1,4 +1,8 @@
-import { DAILY_MISSION_POOL, WEEKLY_MISSION_POOL } from "@/features/progress/data/mission-templates";
+import {
+  DAILY_MISSION_POOL,
+  MONTHLY_MISSION_POOL,
+  WEEKLY_MISSION_POOL,
+} from "@/features/progress/data/mission-templates";
 import type { ProgressionEvent } from "@/features/progress/types/events";
 import type { MissionDefinition, MissionKind, MissionRuntime } from "@/features/progress/types/mission";
 
@@ -28,6 +32,10 @@ function weekStartIso(dateIso: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+function monthStartIso(dateIso: string): string {
+  return `${dateIso.slice(0, 7)}-01`;
+}
+
 function toRuntime(definition: MissionDefinition, windowStart: string): MissionRuntime {
   return {
     id: `${definition.frequency}-${definition.id}-${windowStart}`,
@@ -55,18 +63,30 @@ export function generateWeeklyMissions(today: string, count = 2): MissionRuntime
   return pickMissions(WEEKLY_MISSION_POOL, `weekly:${start}`, count).map((m) => toRuntime(m, start));
 }
 
+export function generateMonthlyMissions(today: string, count = 2): MissionRuntime[] {
+  const start = monthStartIso(today);
+  return pickMissions(MONTHLY_MISSION_POOL, `monthly:${start}`, count).map((m) => toRuntime(m, start));
+}
+
 export function ensureMissionWindows(
   daily: MissionRuntime[],
   weekly: MissionRuntime[],
+  monthly: MissionRuntime[],
   today: string,
-): { daily: MissionRuntime[]; weekly: MissionRuntime[] } {
+): { daily: MissionRuntime[]; weekly: MissionRuntime[]; monthly: MissionRuntime[] } {
   const weekStart = weekStartIso(today);
+  const monthStart = monthStartIso(today);
   const dailyFresh = daily.length > 0 && daily.every((m) => m.windowStart === today);
   const weeklyFresh = weekly.length > 0 && weekly.every((m) => m.windowStart === weekStart);
+  const monthlyFresh = monthly.length > 0 && monthly.every((m) => m.windowStart === monthStart);
+
+  const nextWeekly = weeklyFresh ? weekly : generateWeeklyMissions(today);
+  const nextMonthly = monthlyFresh ? monthly : generateMonthlyMissions(today);
 
   return {
     daily: dailyFresh ? daily : generateDailyMissions(today),
-    weekly: weeklyFresh ? weekly : generateWeeklyMissions(today),
+    weekly: nextWeekly,
+    monthly: nextMonthly,
   };
 }
 
@@ -80,12 +100,28 @@ function kindMatchesEvent(kind: MissionKind, event: ProgressionEvent): boolean {
       return event.type === "SIMULATION_FINISHED";
     case "journal-entry":
       return event.type === "JOURNAL_CREATED";
+    case "journal-review":
+      return event.type === "JOURNAL_REVIEWED";
     case "follow-checklist":
       return event.type === "CHECKLIST_FOLLOWED" || event.type === "DAILY_CHECKLIST_COMPLETE";
     case "correct-trade":
       return event.type === "TRADE_CORRECT";
     case "login-streak":
       return event.type === "DAILY_LOGIN" || event.type === "STREAK_MILESTONE";
+    case "identify-bos":
+      return event.type === "BOS_IDENTIFIED";
+    case "identify-choch":
+      return event.type === "CHOCH_IDENTIFIED";
+    case "calculate-rr":
+      return event.type === "RR_CALCULATED";
+    case "finish-replay":
+      return event.type === "REPLAY_FINISHED" || event.type === "REPLAY_PERFECT";
+    case "psychology-module":
+      return event.type === "PSYCHOLOGY_MODULE_COMPLETED";
+    case "daily-check-in":
+      return event.type === "DAILY_CHECK_IN";
+    case "position-size":
+      return event.type === "POSITION_SIZED";
     default:
       return false;
   }
