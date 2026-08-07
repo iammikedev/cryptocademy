@@ -13,9 +13,12 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ActivityHeatmap } from "@/features/progress/components/activity-heatmap";
+import { DisciplineGauge } from "@/features/progress/components/discipline-gauge";
 import { FloatingXp } from "@/features/progress/components/floating-xp";
 import { ProgressRing } from "@/features/progress/components/progress-ring";
 import { XpBar } from "@/features/progress/components/xp-bar";
+import { useDiscipline } from "@/features/progress/hooks/use-discipline";
 import { useProgressSummary } from "@/features/progress/hooks/use-progress-summary";
 import { useNotificationStore } from "@/features/progress/stores/notification-store";
 import { useProgressStore } from "@/features/progress/stores/progress-store";
@@ -84,6 +87,13 @@ export function LevelCards() {
             {level.level} · {level.title}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{level.unlocks.profileBorder}</p>
+          <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+            <li>Lessons: {level.unlocks.lessons.join(", ") || "—"}</li>
+            <li>Simulations: {level.unlocks.simulations.join(", ") || "—"}</li>
+            <li>Quizzes: {level.unlocks.quizzes.join(", ") || "—"}</li>
+            <li>Replay: {level.unlocks.replay.join(", ") || "—"}</li>
+            <li>Psychology: {level.unlocks.psychology.join(", ") || "—"}</li>
+          </ul>
         </CardContent>
       </Card>
       <Card>
@@ -99,7 +109,7 @@ export function LevelCards() {
               <p className="mt-1 text-sm text-muted-foreground">{level.nextLevel.reward}</p>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">You have reached Elite Trader.</p>
+            <p className="text-sm text-muted-foreground">You have reached Mentor.</p>
           )}
         </CardContent>
       </Card>
@@ -145,9 +155,28 @@ export function StreakStatsCard() {
           Streaks
         </CardTitle>
       </CardHeader>
-      <CardContent className="grid grid-cols-2 gap-3 text-sm">
-        <Stat label="Current" value={`${streaks.login} days`} />
-        <Stat label="Longest" value={`${streaks.longestLogin} days`} />
+      <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+        <Stat label="Learning" value={`${streaks.login}d`} />
+        <Stat label="Practice" value={`${streaks.practice}d`} />
+        <Stat label="Journal" value={`${streaks.journal}d`} />
+        <Stat label="Replay" value={`${streaks.replay}d`} />
+        <Stat label="Weekly" value={`${streaks.weekly}w`} />
+        <Stat label="Longest" value={`${streaks.longestLogin}d`} />
+      </CardContent>
+    </Card>
+  );
+}
+
+export function DisciplineCard() {
+  const { score, label } = useDiscipline();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Discipline score</CardTitle>
+      </CardHeader>
+      <CardContent className="flex justify-center">
+        <DisciplineGauge score={score} label={label} />
       </CardContent>
     </Card>
   );
@@ -164,6 +193,10 @@ export function ProgressionDashboard() {
       <div className="grid gap-4 lg:grid-cols-2">
         <AchievementStatsCard />
         <StreakStatsCard />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <DisciplineCard />
+        <ActivityHeatmap />
       </div>
     </div>
   );

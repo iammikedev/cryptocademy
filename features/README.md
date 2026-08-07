@@ -39,7 +39,7 @@ features/<name>/
 | `candlestick-engine` | Production chart platform (Canvas, replay, drawings, indicators, SMC, lesson/quiz/sim APIs) | Implemented |
 | `onboarding` | First-run pathing and risk pledge | Implemented |
 | `glossary` | Trading term definitions | Implemented |
-| `progress` | XP, streaks, badges, goals, achievements, missions, event-driven engine | Implemented |
+| `progress` | Gamification: XP, levels, streaks, 100+ achievements, challenges, discipline score, leaderboard, check-ins | Implemented |
 | `risk-tools` | Position size + risk calculators | Implemented |
 | `simulator` | Process-scored practice, checklist gate, scenarios | Implemented |
 | `journal` | Trade/lesson reflections linked to sim | Implemented |

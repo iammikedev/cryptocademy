@@ -1,18 +1,23 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Award, Sparkles, Trophy, Zap } from "lucide-react";
+import { Award, BookOpen, Flame, Sparkles, Target, Trophy, Zap } from "lucide-react";
 import { useEffect } from "react";
+import type { LucideIcon } from "lucide-react";
 
 import { useNotificationStore } from "@/features/progress/stores/notification-store";
+import type { ProgressionNotificationKind } from "@/features/progress/types/mission";
 import { cn } from "@/lib/utils";
 
-const KIND_ICON = {
+const KIND_ICON: Record<ProgressionNotificationKind, LucideIcon> = {
   "achievement-unlocked": Trophy,
   "xp-gained": Zap,
   "level-up": Sparkles,
   "mission-complete": Award,
-} as const;
+  "challenge-ready": Target,
+  "lesson-unlocked": BookOpen,
+  "check-in": Flame,
+};
 
 export function ProgressionToasts() {
   const reduce = useReducedMotion();

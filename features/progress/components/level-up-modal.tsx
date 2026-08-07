@@ -38,6 +38,9 @@ export function LevelUpModal({ playSound }: { playSound?: () => void }) {
     ...pendingLevelUp.unlocks.themes.map((item) => `Theme: ${item}`),
     ...pendingLevelUp.unlocks.simulations.map((item) => `Simulation: ${item}`),
     ...pendingLevelUp.unlocks.lessons.map((item) => `Lessons: ${item}`),
+    ...pendingLevelUp.unlocks.quizzes.map((item) => `Quiz: ${item}`),
+    ...pendingLevelUp.unlocks.replay.map((item) => `Replay: ${item}`),
+    ...pendingLevelUp.unlocks.psychology.map((item) => `Psychology: ${item}`),
     `Profile border: ${pendingLevelUp.unlocks.profileBorder}`,
   ];
 

@@ -13,6 +13,7 @@ import { detectLevelUps } from "@/features/progress/engine/xp-engine";
 import { XP_LESSON_COMPLETE, XP_QUIZ_CORRECT, XP_REWARDS } from "@/features/progress/data/xp-rewards";
 import { useNotificationStore } from "@/features/progress/stores/notification-store";
 import type { AchievementRuntimeState, BadgeId } from "@/features/progress/types/achievement";
+import type { DailyCheckInEntry } from "@/features/progress/types/check-in";
 import type { ExperiencePath } from "@/features/progress/types/experience";
 import type { ProgressionEventMap, ProgressionEventName, StreakKind } from "@/features/progress/types/events";
 import type { MissionRuntime } from "@/features/progress/types/mission";
@@ -27,11 +28,10 @@ interface ProgressState {
   lastActiveDate: string | null;
   experiencePath: ExperiencePath | null;
   onboardingComplete: boolean;
+  gamificationOnboardingComplete: boolean;
   reducedMotion: boolean;
   dailyGoalDone: boolean;
-  /** Total quiz questions answered correctly — legacy counter. */
   quizzesCorrect: number;
-  /** Unlocked achievement ids (includes legacy badge ids). */
   unlockedBadgeIds: string[];
   hasHydrated: boolean;
   dailyGoalTarget: number;
@@ -39,15 +39,17 @@ interface ProgressState {
   weeklyGoalTarget: number;
   weeklyCompletions: number;
   weekStartDate: string | null;
-  /** Event-driven achievement runtime progress. */
   achievementState: Record<string, AchievementRuntimeState>;
   counters: ProgressionCounters;
   streaks: StreakState;
   dailyMissions: MissionRuntime[];
   weeklyMissions: MissionRuntime[];
+  monthlyMissions: MissionRuntime[];
   favoriteModule: string | null;
-  /** One-shot XP awards that should not repeat (e.g. first trade bonus). */
   awardedBonuses: string[];
+  /** ISO date → activity intensity (heatmap). */
+  activityLog: Record<string, number>;
+  checkIns: Record<string, DailyCheckInEntry>;
 }
 
 interface ProgressActions {
@@ -57,18 +59,20 @@ interface ProgressActions {
   unlockBadge: (id: BadgeId | string) => void;
   setPath: (path: ExperiencePath) => void;
   completeOnboarding: () => void;
+  completeGamificationOnboarding: () => void;
   resetProgress: () => void;
   setReducedMotion: (value: boolean) => void;
   bumpStreak: () => void;
   setHasHydrated: (value: boolean) => void;
   setDailyGoalTarget: (value: number) => void;
   setWeeklyGoalTarget: (value: number) => void;
-  /** Primary entry — emit a typed progression event through the engine. */
   dispatch: <E extends ProgressionEventName>(event: E, payload: ProgressionEventMap[E]) => void;
   claimMission: (missionId: string) => void;
   refreshMissions: () => void;
   recordDailyLogin: () => void;
   setFavoriteModule: (module: string | null) => void;
+  submitCheckIn: (period: "morning" | "evening", text: string) => void;
+  recordActivity: (weight?: number) => void;
 }
 
 export type ProgressStore = ProgressState & ProgressActions;
@@ -80,6 +84,7 @@ const initialState: ProgressState = {
   lastActiveDate: null,
   experiencePath: null,
   onboardingComplete: false,
+  gamificationOnboardingComplete: false,
   reducedMotion: false,
   dailyGoalDone: false,
   quizzesCorrect: 0,
@@ -95,8 +100,11 @@ const initialState: ProgressState = {
   streaks: createEmptyStreakState(),
   dailyMissions: [],
   weeklyMissions: [],
+  monthlyMissions: [],
   favoriteModule: null,
   awardedBonuses: [],
+  activityLog: {},
+  checkIns: {},
 };
 
 function isYesterday(dateIso: string, today: string): boolean {
@@ -143,42 +151,60 @@ function applyXpGain(fromXp: number, gained: number): number {
       description: latest.reward,
       xp: gained,
     });
+    useNotificationStore.getState().pushNotification({
+      kind: "lesson-unlocked",
+      title: "New content unlocked",
+      description: latest.unlocks.lessons.join(", ") || latest.reward,
+    });
   }
   return toXp;
 }
 
-function bumpTypedStreak(
-  streaks: StreakState,
-  kind: StreakKind,
-  today: string,
-): StreakState {
-  const lastKey =
-    kind === "login"
-      ? "lastLoginDate"
-      : kind === "lesson"
-        ? "lastLessonDate"
-        : kind === "quiz"
-          ? "lastQuizDate"
-          : kind === "journal"
-            ? "lastJournalDate"
-            : "lastTradingDate";
+const STREAK_LAST_KEY: Record<StreakKind, keyof StreakState> = {
+  login: "lastLoginDate",
+  lesson: "lastLessonDate",
+  quiz: "lastQuizDate",
+  journal: "lastJournalDate",
+  trading: "lastTradingDate",
+  practice: "lastPracticeDate",
+  replay: "lastReplayDate",
+  weekly: "lastWeeklyDate",
+};
 
-  const countKey = kind;
-  const last = streaks[lastKey];
+const STREAK_LONGEST_KEY: Partial<Record<StreakKind, keyof StreakState>> = {
+  login: "longestLogin",
+  lesson: "longestLesson",
+  practice: "longestPractice",
+  journal: "longestJournal",
+  replay: "longestReplay",
+};
+
+function bumpTypedStreak(streaks: StreakState, kind: StreakKind, today: string): StreakState {
+  const lastKey = STREAK_LAST_KEY[kind];
+  const last = streaks[lastKey] as string | null;
   if (last === today) return streaks;
 
-  const nextCount = last && isYesterday(last, today) ? streaks[countKey] + 1 : 1;
+  const nextCount = last && isYesterday(last, today) ? (streaks[kind] as number) + 1 : 1;
   const next: StreakState = {
     ...streaks,
-    [countKey]: nextCount,
+    [kind]: nextCount,
     [lastKey]: today,
   };
 
-  if (kind === "login") {
-    next.longestLogin = Math.max(streaks.longestLogin, nextCount);
+  const longestKey = STREAK_LONGEST_KEY[kind];
+  if (longestKey) {
+    const prevLongest = Number(streaks[longestKey]);
+    return {
+      ...next,
+      [longestKey]: Math.max(prevLongest, nextCount),
+    } as StreakState;
   }
 
   return next;
+}
+
+function bumpActivity(log: Record<string, number>, today: string, weight = 1): Record<string, number> {
+  return { ...log, [today]: (log[today] ?? 0) + weight };
 }
 
 export const useProgressStore = create<ProgressStore>()(
@@ -215,6 +241,7 @@ export const useProgressStore = create<ProgressStore>()(
 
       setPath: (path) => set({ experiencePath: path }),
       completeOnboarding: () => set({ onboardingComplete: true }),
+      completeGamificationOnboarding: () => set({ gamificationOnboardingComplete: true }),
       resetProgress: () => set({ ...initialState, hasHydrated: true }),
       setReducedMotion: (value) => set({ reducedMotion: value }),
 
@@ -227,6 +254,7 @@ export const useProgressStore = create<ProgressStore>()(
           weekStartDate,
           weeklyCompletions,
           streaks,
+          activityLog,
         } = get();
 
         const startNewWeek = !weekStartDate || daysSince(weekStartDate, today) >= 7;
@@ -255,6 +283,7 @@ export const useProgressStore = create<ProgressStore>()(
           weekStartDate: nextWeekStartDate,
           weeklyCompletions: nextWeeklyCompletions,
           streaks: nextStreaks,
+          activityLog: bumpActivity(activityLog, today, 2),
         });
 
         get().dispatch("STREAK_MILESTONE", { days: Math.max(nextStreak, nextStreaks.login), kind: "login" });
@@ -266,8 +295,22 @@ export const useProgressStore = create<ProgressStore>()(
 
       refreshMissions: () => {
         const today = todayIso();
-        const { daily, weekly } = ensureMissionWindows(get().dailyMissions, get().weeklyMissions, today);
-        set({ dailyMissions: daily, weeklyMissions: weekly });
+        const { daily, weekly, monthly } = ensureMissionWindows(
+          get().dailyMissions,
+          get().weeklyMissions,
+          get().monthlyMissions,
+          today,
+        );
+        const previousMonthlyIds = new Set(get().monthlyMissions.map((m) => m.id));
+        const isNewMonthly = monthly.some((m) => !previousMonthlyIds.has(m.id));
+        set({ dailyMissions: daily, weeklyMissions: weekly, monthlyMissions: monthly });
+        if (isNewMonthly && monthly.length > 0) {
+          useNotificationStore.getState().pushNotification({
+            kind: "challenge-ready",
+            title: "Monthly challenge ready",
+            description: monthly[0]?.title ?? "New monthly objectives available",
+          });
+        }
       },
 
       recordDailyLogin: () => {
@@ -285,6 +328,7 @@ export const useProgressStore = create<ProgressStore>()(
           streaks,
           streakDays: Math.max(get().streakDays, streaks.login),
           lastActiveDate: get().lastActiveDate ?? today,
+          activityLog: bumpActivity(get().activityLog, today, 1),
         });
         if (streaks.login > 0) {
           get().dispatch("STREAK_MILESTONE", { days: streaks.login, kind: "login" });
@@ -294,11 +338,58 @@ export const useProgressStore = create<ProgressStore>()(
 
       setFavoriteModule: (module) => set({ favoriteModule: module }),
 
+      recordActivity: (weight = 1) => {
+        const today = todayIso();
+        set((state) => ({ activityLog: bumpActivity(state.activityLog, today, weight) }));
+      },
+
+      submitCheckIn: (period, text) => {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        const today = todayIso();
+        const existing = get().checkIns[today] ?? {
+          date: today,
+          morningFocus: null,
+          eveningReflection: null,
+          morningXpAwarded: false,
+          eveningXpAwarded: false,
+        };
+
+        if (period === "morning" && existing.morningXpAwarded) return;
+        if (period === "evening" && existing.eveningXpAwarded) return;
+
+        const next: DailyCheckInEntry = {
+          ...existing,
+          morningFocus: period === "morning" ? trimmed : existing.morningFocus,
+          eveningReflection: period === "evening" ? trimmed : existing.eveningReflection,
+          morningXpAwarded: period === "morning" ? true : existing.morningXpAwarded,
+          eveningXpAwarded: period === "evening" ? true : existing.eveningXpAwarded,
+        };
+
+        set((state) => ({
+          checkIns: { ...state.checkIns, [today]: next },
+          activityLog: bumpActivity(state.activityLog, today, 1),
+        }));
+
+        get().dispatch("DAILY_CHECK_IN", {
+          period,
+          focus: period === "morning" ? trimmed : undefined,
+          reflection: period === "evening" ? trimmed : undefined,
+        });
+
+        useNotificationStore.getState().pushNotification({
+          kind: "check-in",
+          title: period === "morning" ? "Morning focus set" : "Evening reflection saved",
+          description: "Process logged. XP awarded for showing up.",
+        });
+      },
+
       claimMission: (missionId) => {
         const state = get();
         const target =
           state.dailyMissions.find((mission) => mission.id === missionId) ??
-          state.weeklyMissions.find((mission) => mission.id === missionId);
+          state.weeklyMissions.find((mission) => mission.id === missionId) ??
+          state.monthlyMissions.find((mission) => mission.id === missionId);
 
         if (!target || !target.completed || target.claimed) return;
 
@@ -311,9 +402,10 @@ export const useProgressStore = create<ProgressStore>()(
         set({
           dailyMissions: claimIn(state.dailyMissions),
           weeklyMissions: claimIn(state.weeklyMissions),
+          monthlyMissions: claimIn(state.monthlyMissions),
           xp: applyXpGain(state.xp, xp),
         });
-        notifyXp(xp, "Mission complete", target.title);
+        notifyXp(xp, "Challenge complete", target.title);
         useNotificationStore.getState().pushNotification({
           kind: "mission-complete",
           title: target.title,
@@ -331,13 +423,18 @@ export const useProgressStore = create<ProgressStore>()(
         let awardedBonuses = state.awardedBonuses;
         let bonusXp = 0;
         if (event === "TRADE_OPENED" && !awardedBonuses.includes("first-trade-xp")) {
-          bonusXp += XP_REWARDS.FIRST_TRADE;
+          bonusXp += XP_REWARDS.FIRST_TRADE_PROCESS;
           awardedBonuses = [...awardedBonuses, "first-trade-xp"];
         }
 
         const missionDaily = advanceMissions(state.dailyMissions, full);
         const missionWeekly = advanceMissions(state.weeklyMissions, full);
-        const newlyCompleted = [...missionDaily.newlyCompleted, ...missionWeekly.newlyCompleted];
+        const missionMonthly = advanceMissions(state.monthlyMissions, full);
+        const newlyCompleted = [
+          ...missionDaily.newlyCompleted,
+          ...missionWeekly.newlyCompleted,
+          ...missionMonthly.newlyCompleted,
+        ];
 
         for (const mission of newlyCompleted) {
           useNotificationStore.getState().pushNotification({
@@ -357,12 +454,24 @@ export const useProgressStore = create<ProgressStore>()(
 
         const totalXp = result.xpGained + bonusXp;
         const nextUnlocked = Array.from(new Set([...state.unlockedBadgeIds, ...unlockIds]));
+        const today = todayIso();
 
         let nextStreaks = state.streaks;
-        if (event === "JOURNAL_CREATED") nextStreaks = bumpTypedStreak(nextStreaks, "journal", todayIso());
-        if (event === "QUIZ_PASSED") nextStreaks = bumpTypedStreak(nextStreaks, "quiz", todayIso());
-        if (event === "TRADE_OPENED" || event === "TRADE_CORRECT") {
-          nextStreaks = bumpTypedStreak(nextStreaks, "trading", todayIso());
+        if (event === "JOURNAL_CREATED" || event === "JOURNAL_REVIEWED") {
+          nextStreaks = bumpTypedStreak(nextStreaks, "journal", today);
+        }
+        if (event === "QUIZ_PASSED") nextStreaks = bumpTypedStreak(nextStreaks, "quiz", today);
+        if (event === "LESSON_COMPLETED") nextStreaks = bumpTypedStreak(nextStreaks, "lesson", today);
+        if (event === "TRADE_OPENED" || event === "TRADE_CORRECT" || event === "SIMULATION_FINISHED") {
+          nextStreaks = bumpTypedStreak(nextStreaks, "trading", today);
+          nextStreaks = bumpTypedStreak(nextStreaks, "practice", today);
+        }
+        if (event === "REPLAY_FINISHED" || event === "REPLAY_PERFECT") {
+          nextStreaks = bumpTypedStreak(nextStreaks, "replay", today);
+          nextStreaks = bumpTypedStreak(nextStreaks, "practice", today);
+        }
+        if (event === "WEEKLY_REVIEW_COMPLETED") {
+          nextStreaks = bumpTypedStreak(nextStreaks, "weekly", today);
         }
 
         set({
@@ -371,8 +480,10 @@ export const useProgressStore = create<ProgressStore>()(
           unlockedBadgeIds: nextUnlocked,
           dailyMissions: missionDaily.missions,
           weeklyMissions: missionWeekly.missions,
+          monthlyMissions: missionMonthly.missions,
           awardedBonuses,
           streaks: nextStreaks,
+          activityLog: bumpActivity(state.activityLog, today, 1),
           xp: totalXp > 0 ? applyXpGain(state.xp, totalXp) : state.xp,
         });
 
@@ -396,15 +507,18 @@ export const useProgressStore = create<ProgressStore>()(
           achievementState: stored.achievementState ?? {},
           dailyMissions: stored.dailyMissions ?? [],
           weeklyMissions: stored.weeklyMissions ?? [],
+          monthlyMissions: stored.monthlyMissions ?? [],
           awardedBonuses: stored.awardedBonuses ?? [],
           unlockedBadgeIds: stored.unlockedBadgeIds ?? [],
+          activityLog: stored.activityLog ?? {},
+          checkIns: stored.checkIns ?? {},
+          gamificationOnboardingComplete: stored.gamificationOnboardingComplete ?? false,
         };
       },
     },
   ),
 );
 
-/** Subscribe UI modules to the bus without going through React. */
 export function subscribeProgressionBus(
   handler: Parameters<typeof progressionBus.onAny>[0],
 ): () => void {

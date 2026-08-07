@@ -1,19 +1,22 @@
 export type LevelTitle =
-  | "Rookie"
-  | "Novice"
+  | "Beginner"
   | "Student"
+  | "Apprentice"
+  | "Junior Trader"
   | "Trader"
   | "Advanced Trader"
   | "Professional"
-  | "Market Technician"
-  | "Risk Manager"
-  | "Market Wizard"
-  | "Elite Trader";
+  | "Elite"
+  | "Master"
+  | "Mentor";
 
 export interface LevelUnlocks {
   themes: string[];
   simulations: string[];
   lessons: string[];
+  quizzes: string[];
+  replay: string[];
+  psychology: string[];
   profileBorder: string;
   achievements: string[];
 }

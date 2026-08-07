@@ -1,13 +1,21 @@
-export type MissionFrequency = "daily" | "weekly";
+export type MissionFrequency = "daily" | "weekly" | "monthly";
 
 export type MissionKind =
   | "complete-lesson"
   | "pass-quiz"
   | "finish-simulation"
   | "journal-entry"
+  | "journal-review"
   | "follow-checklist"
   | "correct-trade"
-  | "login-streak";
+  | "login-streak"
+  | "identify-bos"
+  | "identify-choch"
+  | "calculate-rr"
+  | "finish-replay"
+  | "psychology-module"
+  | "daily-check-in"
+  | "position-size";
 
 export interface MissionDefinition {
   id: string;
@@ -33,7 +41,7 @@ export interface MissionRuntime {
   icon: string;
   completed: boolean;
   claimed: boolean;
-  /** ISO date the mission window started (day or week). */
+  /** ISO date the mission window started (day, week, or month). */
   windowStart: string;
 }
 
@@ -52,7 +60,10 @@ export type ProgressionNotificationKind =
   | "achievement-unlocked"
   | "xp-gained"
   | "level-up"
-  | "mission-complete";
+  | "mission-complete"
+  | "challenge-ready"
+  | "lesson-unlocked"
+  | "check-in";
 
 export interface ProgressionNotification {
   id: string;

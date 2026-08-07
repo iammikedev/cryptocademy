@@ -1,7 +1,11 @@
 "use client";
 
 import {
+  ActivityHeatmap,
+  DailyCheckInCard,
   DailyMissionsCard,
+  LeaderboardPanel,
+  MonthlyMissionsCard,
   ProfileCard,
   ProgressionDashboard,
   WeeklyMissionsCard,
@@ -16,9 +20,15 @@ export function ProfilePageClient() {
       <ProfileCard displayName={displayName} />
       <ProgressionDashboard />
       <div className="grid gap-4 lg:grid-cols-2">
+        <DailyCheckInCard />
+        <ActivityHeatmap weeks={16} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
         <DailyMissionsCard />
         <WeeklyMissionsCard />
+        <MonthlyMissionsCard />
       </div>
+      <LeaderboardPanel />
     </div>
   );
 }
