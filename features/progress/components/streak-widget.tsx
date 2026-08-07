@@ -26,7 +26,9 @@ export function StreakWidget({ className }: StreakWidgetProps) {
         <motion.span
           className={cn(
             "flex size-10 items-center justify-center rounded-full",
-            loginStreak > 0 ? "bg-[var(--chart-vwap)]/15 text-[var(--chart-vwap)]" : "bg-muted text-muted-foreground",
+            loginStreak > 0
+              ? "bg-[var(--chart-vwap)]/15 text-[var(--chart-vwap)]"
+              : "bg-muted text-muted-foreground",
           )}
           animate={
             reduce || loginStreak === 0
@@ -40,14 +42,16 @@ export function StreakWidget({ className }: StreakWidgetProps) {
         </motion.span>
         <div className="flex min-w-0 flex-col">
           <span className="text-sm font-semibold text-foreground">
-            {loginStreak > 0 ? `${loginStreak}-day streak` : "Start your streak"}
+            {loginStreak > 0 ? `${loginStreak}-day learning streak` : "Start your streak"}
           </span>
           <span className="text-xs text-muted-foreground">
-            {dailyGoalDone ? "Today's goal complete" : "Complete a lesson today to keep it going"}
+            {dailyGoalDone
+              ? "Today's goal complete"
+              : "Complete a lesson today to keep it going"}
           </span>
           <span className="mt-1 truncate text-[11px] text-muted-foreground">
-            Lesson {streaks.lesson} · Quiz {streaks.quiz} · Journal {streaks.journal} · Trading{" "}
-            {streaks.trading}
+            Lesson {streaks.lesson} · Practice {streaks.practice} · Journal {streaks.journal} ·
+            Replay {streaks.replay} · Weekly {streaks.weekly}
           </span>
         </div>
         {isHot ? (

@@ -20,7 +20,7 @@ function MissionRow({
   const percent = Math.round((mission.progress / mission.target) * 100);
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-white/8 bg-white/[0.02] p-3">
+    <div className="flex flex-col gap-2 rounded-lg border border-white/8 bg-white/[0.02] p-3 transition-colors hover:bg-white/[0.04]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
           <Icon className="mt-0.5 size-4 text-primary" aria-hidden="true" />
@@ -48,23 +48,31 @@ function MissionRow({
   );
 }
 
-export function DailyMissionsCard() {
-  const { dailyMissions, claimMission } = useMissions();
-
+function MissionCardShell({
+  title,
+  empty,
+  missions,
+  onClaim,
+}: {
+  title: string;
+  empty: string;
+  missions: MissionRuntime[];
+  onClaim: (id: string) => void;
+}) {
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Gift className="size-4 text-primary" aria-hidden="true" />
-          Daily missions
+          {title}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {dailyMissions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Missions refresh after login.</p>
+        {missions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{empty}</p>
         ) : (
-          dailyMissions.map((mission) => (
-            <MissionRow key={mission.id} mission={mission} onClaim={claimMission} />
+          missions.map((mission) => (
+            <MissionRow key={mission.id} mission={mission} onClaim={onClaim} />
           ))
         )}
       </CardContent>
@@ -72,26 +80,38 @@ export function DailyMissionsCard() {
   );
 }
 
+export function DailyMissionsCard() {
+  const { dailyMissions, claimMission } = useMissions();
+  return (
+    <MissionCardShell
+      title="Daily challenges"
+      empty="Challenges refresh after login."
+      missions={dailyMissions}
+      onClaim={claimMission}
+    />
+  );
+}
+
 export function WeeklyMissionsCard() {
   const { weeklyMissions, claimMission } = useMissions();
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Gift className="size-4 text-primary" aria-hidden="true" />
-          Weekly missions
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {weeklyMissions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Weekly objectives appear after login.</p>
-        ) : (
-          weeklyMissions.map((mission) => (
-            <MissionRow key={mission.id} mission={mission} onClaim={claimMission} />
-          ))
-        )}
-      </CardContent>
-    </Card>
+    <MissionCardShell
+      title="Weekly challenges"
+      empty="Weekly objectives appear after login."
+      missions={weeklyMissions}
+      onClaim={claimMission}
+    />
+  );
+}
+
+export function MonthlyMissionsCard() {
+  const { monthlyMissions, claimMission } = useMissions();
+  return (
+    <MissionCardShell
+      title="Monthly challenges"
+      empty="Monthly challenges appear at the start of each month."
+      missions={monthlyMissions}
+      onClaim={claimMission}
+    />
   );
 }
